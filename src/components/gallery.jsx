@@ -109,7 +109,7 @@ const Gallery = () => {
     // The Upload page shows a preview, collects the description and sends both.
     // Only the File is passed: a File survives page navigation, a FormData doesn't.
     if (acceptedFiles.length === 0) return;
-    navigate("/upload", { state: { file: acceptedFiles[0] } });
+    navigate("/upload", { state: { file: acceptedFiles, position: 0}});
   };
 
   const fetchDescription = async (filename) => {
@@ -134,7 +134,7 @@ const Gallery = () => {
     onDrop,
     accept: { "image/*": [] },
     // One photo at a time, so each photo gets its own description.
-    multiple: false,
+    multiple: true,
   });
   // ----------------- PICTURE UPLOADING -----------------
 
@@ -235,7 +235,7 @@ const Gallery = () => {
               className="rounded-lg mb-4 max-w-[80vw] max-h-[80vh] w-auto h-auto"
             />
             <p className="text-center text-gray-700 dark:text-yellow-100 font-calibri">
-              {description}
+              {description && description.length > 0 ? description : "No Description Available."}
             </p>
           </div>
         </div>

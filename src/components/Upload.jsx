@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Navigate, useLocation } from "react-router-dom";
 import axios from 'axios';
 import { serverHost } from '../constants';
+import { useNavigate } from 'react-router-dom';
 
 export default function Upload() {
 
     const [uploadSuccess, setUploadSuccess] = useState(false);
 
     const [prompt, setPrompt] = useState("");
-
+    const navigate = useNavigate();
     const handleSubmit = async () => {
     // Build the upload here: the photo plus its description.
     const formData = new FormData();
@@ -26,8 +27,21 @@ export default function Upload() {
       //ensuring it goes through
 
       // Optionally, you can navigate to another page or show a success message here
+        if (position + 1 < fileArray.length) {
+            setPrompt(""); // Clear the prompt for the next image
+        navigate("/upload", {
+            state: {
+                file: fileArray,
+                position: position + 1,
+                message: "Upload successful! Please provide a description for the next image."
+            }
+        });
+    } else {
+        setUploadSuccess(true);
+    }
+      
+      
 
-      setUploadSuccess(true);
 
 
     } catch (err) {
@@ -37,7 +51,11 @@ export default function Upload() {
     };
     const location = useLocation();
 
-    const file = location.state?.file;
+     // Access the file at the specified position
+    const fileArray = location.state?.file;
+    const position = location.state?.position;
+    const file = fileArray[position];
+    const message = location.state?.message || "";
 
     // Opened directly or refreshed: there's no photo to upload, so go back to the Gallery.
     if (!file) return <Navigate to="/gallery" replace />;
@@ -57,11 +75,16 @@ if (uploadSuccess) {
         </main>
     );
 }
+else{
+
     return (
         <main className="min-h-screen flex justify-center items-center">
 
+            
             <div className="flex flex-col items-center gap-6">
-
+                <p className="text-center text-green-500 dark:text-yellow-100 mb-4">
+                {message}
+                </p>
                 <img 
                 style={{ maxWidth: "600px", maxHeight: "600px" }}
                 src={URL.createObjectURL(file)}
@@ -74,6 +97,13 @@ if (uploadSuccess) {
                     placeholder="Enter a description..."
                     className="w-96 h-40 border rounded-lg p-3"
                 />
+                <div className="flex gap-4">
+                <button
+                onClick={() => {if (position+1 == fileArray.length){navigate("/gallery")} else {navigate("/upload", { state: { file: fileArray, position: position + 1}})}}}
+                    className="bg-red-500 text-white px-4 py-2 rounded-lg"
+                >
+                    Cancel
+                </button>
 
                 <button
                     onClick={handleSubmit}
@@ -81,9 +111,22 @@ if (uploadSuccess) {
                 >
                     Submit
                 </button>
+                </div>
+
+                <p className="mt-4 text-sm text-gray-500 dark:text-yellow-100">
+                    Note: Your submission will be reviewed by an administrator before it appears in the gallery.
+
+                </p>
+
+                <p className="mt-4 text-sm text-green-500 dark:text-yellow-100">
+                    Submission {position + 1} of {location.state?.file.length}
+                </p>
+
+
 
             </div>
 
         </main>
     );
+}
 }
