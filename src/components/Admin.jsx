@@ -239,7 +239,7 @@ const fetchDescription = async (filename) => {
                         />
 
                         <p className="text-center text-gray-700 dark:text-yellow-100 font-calibri">
-                            {description}
+                            {description && description.length > 0 ? description : "No Description Available."}
                         </p>
 
                         {/* Buttons */}
