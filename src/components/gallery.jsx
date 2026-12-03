@@ -9,10 +9,25 @@ import axios from 'axios';
 import { useDropzone } from 'react-dropzone';
 import { serverHost } from '../constants';
 import tts from "../assets/tts";
-import { IoVolumeHigh } from 'react-icons/io5';
+//import { IoVolumeHigh } from 'react-icons/io5';
+import { IoVolumeHigh, IoVolumeMute } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 
 const Gallery = () => {
+
+const [isSpeaking, setIsSpeaking] = useState(false);
+
+useEffect(() => {
+  const handleSpeechChange = (event) => {
+    setIsSpeaking(event.detail.speaking);
+  };
+
+  window.addEventListener("speechstatechange", handleSpeechChange);
+
+  return () => {
+    window.removeEventListener("speechstatechange", handleSpeechChange);
+  };
+}, []);
 
   //Variables
   //Modal pannel
@@ -169,7 +184,11 @@ const Gallery = () => {
           onClick={handleTextToSpeech}
           className="ml-4 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-yellow-100 rounded-full p-5 focus:outline-none"
         >
-          <IoVolumeHigh className="text-3xl" />
+          {isSpeaking ? (
+  <IoVolumeHigh className="text-3xl" />
+) : (
+  <IoVolumeMute className="text-3xl" />
+)}
         </button>
       </h1>
       <p className="text-center text-lg text-gray-600 dark:text-yellow-100 mb-8">

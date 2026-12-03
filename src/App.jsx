@@ -11,7 +11,8 @@
  * handling global dark mode state, and defining all routing between pages.
  */
 
-import React, { useState } from 'react';
+//import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // By Ornella Ingrid Uwayo (A00466302) for dark mode state persistence
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 //import Navigation from './components/Navigation';
 import Homepage from './components/Homepage';
@@ -36,7 +37,15 @@ import Layout from './components/Layout';
  * @returns {JSX.Element} The rendered application.
  */
 function App() {
-  const [dark, setDark] = useState(false); // Controls global dark mode
+  //const [dark, setDark] = useState(false); // Controls global dark mode
+  const [dark, setDark] = useState(() => {
+    return localStorage.getItem('darkMode') === 'true';
+}); //by Ornella Ingrid Uwayo (A00466302) for dark mode state persistence
+
+useEffect(() => {
+    document.body.classList.toggle('dark', dark);
+    localStorage.setItem('darkMode', dark);
+}, [dark]); //by Ornella Ingrid Uwayo (A00466302) for dark mode state persistence
 
   /**
    * Toggles the application's dark mode theme.
@@ -44,10 +53,13 @@ function App() {
    * @function
    * @returns {void}
    */
-  const darkModeHandler = () => {
+  /** const darkModeHandler = () => {
     setDark(!dark);
     document.body.classList.toggle("dark");
-  };
+  };*/
+  const darkModeHandler = () => {
+    setDark(!dark);
+}; //by Ornella Ingrid Uwayo (A00466302) for dark mode state persistence
 
   return (
     <Router>

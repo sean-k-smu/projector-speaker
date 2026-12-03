@@ -17,6 +17,19 @@ import { AiOutlinePlus, AiOutlineMinus } from "react-icons/ai";
 // removed unused tts import
 
 const About = () => {
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+useEffect(() => {
+  const handleSpeechChange = (event) => {
+    setIsSpeaking(event.detail.speaking);
+  };
+
+  window.addEventListener("speechstatechange", handleSpeechChange);
+
+  return () => {
+    window.removeEventListener("speechstatechange", handleSpeechChange);
+  };
+}, []);
   const [isPaused, setIsPaused] = useState(false);
 
   // ADDED: voices state used by the useEffect and handleTextToSpeech
@@ -55,17 +68,42 @@ const About = () => {
    */
   const handleTextToSpeech = () => {
     // pause/resume logic when an utterance exists
-    if (speechSynthesisRef.current && !isPaused) {
+    /*if (speechSynthesisRef.current && !isPaused) {
       window.speechSynthesis.pause();
       setIsPaused(true);
       return;
-    }
+    }*/
 
-    if (speechSynthesisRef.current && isPaused) {
+  if (speechSynthesisRef.current && !isPaused) {
+  window.speechSynthesis.pause();
+  setIsPaused(true);
+
+  window.dispatchEvent(
+    new CustomEvent("speechstatechange", {
+      detail: { speaking: false }
+    })
+  );
+
+  return;
+}
+
+    /** if (speechSynthesisRef.current && isPaused) {
       window.speechSynthesis.resume();
       setIsPaused(false);
       return;
-    }
+    } */
+   if (speechSynthesisRef.current && isPaused) {
+  window.speechSynthesis.resume();
+  setIsPaused(false);
+
+  window.dispatchEvent(
+    new CustomEvent("speechstatechange", {
+      detail: { speaking: true }
+    })
+  );
+
+  return;
+}
 
     // otherwise create and speak a new utterance
     textRef.current = `Welcome to the St. Margaret’s Bay Area Woodland Conservation Site.`;
@@ -92,9 +130,20 @@ const About = () => {
     window.speechSynthesis.speak(utterance);
     setIsPaused(false);
 
+    window.dispatchEvent(
+  new CustomEvent("speechstatechange", {
+    detail: { speaking: true }
+  })
+);
+
     utterance.onend = () => {
       speechSynthesisRef.current = null;
       setIsPaused(false);
+      window.dispatchEvent(
+  new CustomEvent("speechstatechange", {
+    detail: { speaking: false }
+  })
+);
     };
 
     utterance.onerror = () => {
@@ -149,7 +198,12 @@ const About = () => {
           data-cy="tts-toggle"
           className="ml-4 bg-blue-400 dark:bg-blue-500 text-black dark:text-yellow-100 rounded-full p-5"
         >
-          <IoVolumeHigh className="text-3xl" />
+          
+          {isSpeaking ? (
+  <IoVolumeHigh className="text-3xl" />
+) : (
+  <IoVolumeOff className="text-3xl" />
+)}
         </button>
       </div>
 
