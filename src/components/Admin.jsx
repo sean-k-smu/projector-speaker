@@ -283,6 +283,12 @@ if (isAuthenticated === false) {
                 <h1 className="text-7xl font-calibri text-center mb-6 text-gray-900 dark:text-yellow-100">
                     Woodland Conservation Area Admin Page
                 </h1>
+                <button
+  onClick={handleLogout}
+  className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-lg"
+>
+  Logout
+</button>
             </header>
 
             {/* Pending Grid */}
