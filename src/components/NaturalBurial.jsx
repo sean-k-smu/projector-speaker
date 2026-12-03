@@ -3,11 +3,25 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import outlookImage from "../assets/outlook.jpg"; 
-import { IoVolumeHigh, IoVolumeOff } from "react-icons/io5";
+//import { IoVolumeHigh, IoVolumeOff } from "react-icons/io5";
+import { IoVolumeHigh, IoVolumeMute } from "react-icons/io5";
 import { AiOutlinePlus, AiOutlineMinus } from "react-icons/ai";
 import tts from "../assets/tts";
 
 const NaturalBurial = () => {
+const [isSpeaking, setIsSpeaking] = useState(false);
+
+useEffect(() => {
+  const handleSpeechChange = (event) => {
+    setIsSpeaking(event.detail.speaking);
+  };
+
+  window.addEventListener("speechstatechange", handleSpeechChange);
+
+  return () => {
+    window.removeEventListener("speechstatechange", handleSpeechChange);
+  };
+}, []);
   const handleTextToSpeech = () => {
     const text = `
       Natural Burial at St. Margaret’s Bay Area Woodland Conservation Site.
@@ -59,7 +73,11 @@ const NaturalBurial = () => {
             onClick={handleTextToSpeech}
             className="ml-4 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-gray-100 rounded-full p-5 focus:outline-none"
             >
-            <IoVolumeHigh className="text-3xl" />
+            {isSpeaking ? (
+  <IoVolumeHigh className="text-3xl" />
+) : (
+  <IoVolumeMute className="text-3xl" />
+)}
           </button>
         </p>
       </div>

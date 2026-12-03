@@ -1,8 +1,10 @@
 // Author: Danesh Elahi (A00479230) Ben Anderson (A00473343)
 // Purpose: To display the Ecommerce section of the Woodland Conservation website.
-import React, { useState } from "react";
+//import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { FiUser, FiHeart, FiShoppingCart, FiVolume2 } from "react-icons/fi";
+//import { FiUser, FiHeart, FiShoppingCart, FiVolume2 } from "react-icons/fi";
+import { FiUser, FiHeart, FiShoppingCart, FiVolume2, FiVolumeX } from "react-icons/fi";
 import tts from "../assets/tts";
 
 const products = [
@@ -89,6 +91,19 @@ const categories = [
 ];
 
 export default function Ecommerce() {
+    const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => {
+    const handleSpeechChange = (event) => {
+      setIsSpeaking(event.detail.speaking);
+    };
+
+    window.addEventListener("speechstatechange", handleSpeechChange);
+
+    return () => {
+      window.removeEventListener("speechstatechange", handleSpeechChange);
+    };
+  }, []);
   // simple stored user name (for greeting)
   const [userName, setUserName] = useState(
     typeof window !== "undefined" ? localStorage.getItem("ecoUserName") || "" : ""
@@ -238,7 +253,7 @@ export default function Ecommerce() {
                   )
                 }
               >
-            <FiVolume2 />
+            {isSpeaking ? <FiVolume2 /> : <FiVolumeX />}
             </button>            
             <button
               type="button"
