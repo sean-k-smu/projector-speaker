@@ -173,7 +173,7 @@ const fetchDescription = async (filename) => {
     const handleAccept = async (filename) => {
         try {
             //Ask server to accept
-            await axios.post(`${serverHost}/api/accept`, { filename });
+            await axios.post(`${serverHost}/api/accept`, { filename }, { withCredentials: true });
 
             // Update local arrays
             setPendingArray((prev) => prev.filter((f) => f !== filename));
@@ -197,7 +197,7 @@ const fetchDescription = async (filename) => {
     const handleDeny = async (filename) => {
         try {
             //Ask server to deny
-            await axios.post(`${serverHost}/api/deny`, { filename });
+            await axios.post(`${serverHost}/api/deny`, { filename }, { withCredentials: true });
 
             // Update local arrays
             setPendingArray((prev) => prev.filter((f) => f !== filename));
@@ -220,7 +220,7 @@ const fetchDescription = async (filename) => {
     const handleRemove = async (filename) => {
         try {
             // POST to server to delete image from accepted
-            await axios.post(`${serverHost}/api/remove`, { filename });
+            await axios.post(`${serverHost}/api/remove`, { filename }, { withCredentials: true });
 
             // Update local state arrays
             setApprovedArray((prev) => prev.filter((f) => f !== filename));

@@ -431,7 +431,7 @@ server.post("/api/deny", requireAdmin, (req, res) => {
 });
 
 
-server.post("/api/remove", (req, res) => {
+server.post("/api/remove", requireAdmin, (req, res) => {
 
     const filename = safeName(req.body.filename);
 
