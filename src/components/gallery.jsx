@@ -133,7 +133,7 @@ const Gallery = () => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: { "image/*": [] },
-    // One photo at a time, so each photo gets its own description.
+        // Several photos can be picked; the Upload page asks for a description for each one.
     multiple: true,
   });
   // ----------------- PICTURE UPLOADING -----------------

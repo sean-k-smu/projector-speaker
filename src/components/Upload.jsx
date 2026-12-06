@@ -52,8 +52,8 @@ export default function Upload() {
     const location = useLocation();
 
      // Access the file at the specified position
-    const fileArray = location.state?.file;
-    const position = location.state?.position;
+    const fileArray = location.state?.file || [];
+    const position = location.state?.position || 0;
     const file = fileArray[position];
     const message = location.state?.message || "";
 
@@ -82,7 +82,7 @@ else{
 
             
             <div className="flex flex-col items-center gap-6">
-                <p className="text-center text-green-500 dark:text-yellow-100 mb-4">
+                <p className="text-center text-gray-700 dark:text-yellow-100 mb-4">
                 {message}
                 </p>
                 <img 
@@ -99,10 +99,17 @@ else{
                 />
                 <div className="flex gap-4">
                 <button
-                onClick={() => {if (position+1 == fileArray.length){navigate("/gallery")} else {navigate("/upload", { state: { file: fileArray, position: position + 1}})}}}
-                    className="bg-red-500 text-white px-4 py-2 rounded-lg"
+                    onClick={() => {
+                        setPrompt("");
+                        if (position + 1 === fileArray.length) {
+                            navigate("/gallery");
+                        } else {
+                            navigate("/upload", { state: { file: fileArray, position: position + 1 } });
+                        }
+                    }}
+                    className="bg-blue-500 text-white px-4 py-2 rounded-lg"
                 >
-                    Cancel
+                    Skip this photo
                 </button>
 
                 <button
@@ -118,8 +125,8 @@ else{
 
                 </p>
 
-                <p className="mt-4 text-sm text-green-500 dark:text-yellow-100">
-                    Submission {position + 1} of {location.state?.file.length}
+                <p className="mt-4 text-sm text-gray-700 dark:text-yellow-100">
+                    Submission {position + 1} of {fileArray.length}
                 </p>
 
 
