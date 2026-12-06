@@ -1,5 +1,5 @@
 // Author: Ben Anderson (A00473343)
-// Purpose: This file condenses the text to speech functionality so ita can be
+// Purpose: This file condenses the text to speech functionality so it can be
 //          imported to each page with minimal code.
 
 let currentUtterance = null;
@@ -29,19 +29,59 @@ function speak(text) {
     currentUtterance.voice = preferred;
   }
 
-  window.speechSynthesis.speak(currentUtterance);
+  //window.speechSynthesis.speak(currentUtterance);
 
-  currentUtterance.onend = () => {
+  //currentUtterance.onend = () => {
+    //currentUtterance = null;
+  //};
+  currentUtterance.onstart = () => {
+    window.dispatchEvent(
+        new CustomEvent("speechstatechange", {
+            detail: { speaking: true }
+        })
+    );
+};
+
+currentUtterance.onend = () => {
     currentUtterance = null;
-  };
+
+    window.dispatchEvent(
+        new CustomEvent("speechstatechange", {
+            detail: { speaking: false }
+        })
+    );
+};
+
+currentUtterance.onerror = () => {
+    currentUtterance = null;
+
+    window.dispatchEvent(
+        new CustomEvent("speechstatechange", {
+            detail: { speaking: false }
+        })
+    );
+};
+
+window.speechSynthesis.speak(currentUtterance);
 }
 
 /**
  * Stop any currently playing speech immediately.
  */
-function stop() {
+/**function stop() {
   window.speechSynthesis.cancel();
   currentUtterance = null;
+}*/
+// Added by Ornella Ingrid Uwayo A00466302 to make the sound stop when closing the modal
+function stop() {
+    window.speechSynthesis.cancel();
+    currentUtterance = null;
+
+    window.dispatchEvent(
+        new CustomEvent("speechstatechange", {
+            detail: { speaking: false }
+        })
+    );
 }
 
 /**
@@ -56,6 +96,7 @@ function isSpeaking() {
  * - If not speaking → start speaking from beginning
  * - If speaking → stop immediately
  */
+// Added by Ornella Ingrid Uwayo A00466302 to make the sound stop when closing the modal
 function toggleSpeak(text) {
   if (isSpeaking()) {
     stop();

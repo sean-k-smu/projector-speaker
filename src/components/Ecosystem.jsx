@@ -14,7 +14,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import data from '../data/EcosystemData'; // Importing images and info from data file
 import tts from '../assets/tts';
-import { IoVolumeHigh } from "react-icons/io5";
+//import { IoVolumeHigh } from "react-icons/io5";
+import { IoVolumeHigh, IoVolumeMute } from "react-icons/io5"; // Added by Ornella Ingrid Uwayo A00466302 to add a mute button for TTS
 
 /**
  * Ecosystem Component
@@ -28,6 +29,18 @@ const ecosystem = () => {
    * @description Holds the item currently opened in the modal. Null when closed.
    */
   const [selectedItem, setSelectedItem] = useState(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  useEffect(() => {
+    const handleSpeechChange = (event) => {
+        setIsSpeaking(event.detail.speaking);
+    };
+
+    window.addEventListener("speechstatechange", handleSpeechChange);
+
+    return () => {
+        window.removeEventListener("speechstatechange", handleSpeechChange);
+    };
+}, []);
 
   /**
    * closeModal
@@ -162,20 +175,27 @@ const ecosystem = () => {
                 "The Woodland is home to a vast and diverse ecosystem filled with many different species. " +
                 "Its terrain is also unique, featuring a mix of wetlands and forest. " +
                 "Use the search bar to explore species within the Woodland. " +
-                "Click on an image to learn more."
+                "Click on an image to learn more.  "
               )
             }
             className="ml-4 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-gray-100 rounded-full p-5 focus:outline-none"
           >
-            <IoVolumeHigh className="text-3xl" />
+            {isSpeaking ? (
+    <IoVolumeMute className="text-3xl" />
+) : (
+    <IoVolumeHigh className="text-3xl" />
+)} 
+
           </button>
         </div>
 
         <p className="text-2xl pt-4 text-center text-black dark:text-yellow-100">
-          The Woodland is home to a vast and diverse ecosystem filled with many different species.
+          The Woodland is a home to a vast and diverse ecosystem filled with many different species.
           Its terrain is also unique, featuring a mix of wetlands and forest.
           Use the search bar to explore species within the Woodland.
           Click on an image to learn more.
+          <br />
+          <br />
         </p>
       </div>
 
@@ -263,7 +283,11 @@ const ecosystem = () => {
               }
               className="absolute top-2 left-2 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-gray-100 rounded-full p-2 focus:outline-none"
             >
-              <IoVolumeHigh className="text-xl" />
+              {isSpeaking ? (
+    <IoVolumeMute className="text-3xl" /> // Added by Ornella Ingrid Uwayo A00466302 to add a mute button for TTS
+) : (
+    <IoVolumeHigh className="text-3xl" />
+)}
             </button>
 
             {/* Close Button */}
@@ -272,7 +296,9 @@ const ecosystem = () => {
                * @event onClick
                * @description Closes modal and clears selectedItem.
                */
-              onClick={closeModal}
+              /** onClick={closeModal} */
+              onClick={() => {tts.stop();closeModal();}} /** Added by Ornella Ingrid Uwayo A00466302 to make
+              the sound stop when closing the modal */
               className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2"
             >
               ✕
