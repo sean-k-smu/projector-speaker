@@ -10,6 +10,7 @@
  */
 
 import React, { useRef, useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import data from '../data/EcosystemData';
 import outlookImage from "../assets/outlook.jpg";
 import { IoVolumeHigh, IoVolumeOff } from "react-icons/io5";
@@ -216,6 +217,38 @@ useEffect(() => {
           className="w-full h-auto max-w-4xl rounded-lg shadow-lg transform transition-transform duration-300 hover:scale-105"
         />
       </div>
+
+
+
+{/* Woodland Ecosystem Introduction */}
+<section
+  data-cy="woodlandIntroduction"
+  className="w-full max-w-4xl bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8 mb-8"
+>
+  <h2 className="text-2xl font-bold mb-4 text-green-900 dark:text-yellow-100">
+    OUR WOODLAND ECOSYSTEM
+  </h2>
+
+  <p className="text-xl leading-loose text-gray-900 dark:text-yellow-100">
+    The Woodland is home to a diverse range of plants, animals,
+    and natural habitats. The Yellow Birch forest and wetlands
+    play an important role in maintaining biodiversity and
+    protecting the natural environment.
+  </p>
+
+<Link
+  to="/ecosystem"
+  data-cy="eExploreEcosystemButton"
+  className="inline-block mt-6 px-6 py-3 bg-blue-300 text-blue-950 font-bold rounded-full"
+>
+  Explore Ecosystem →
+</Link>
+
+</section>
+
+
+
+
 
       {/* Species Section */}
       <div className="w-full max-w-4xl mb-0">
