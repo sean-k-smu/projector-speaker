@@ -175,7 +175,20 @@ const ecosystem = () => {
                 "The Woodland is home to a vast and diverse ecosystem filled with many different species. " +
                 "Its terrain is also unique, featuring a mix of wetlands and forest. " +
                 "Use the search bar to explore species within the Woodland. " +
-                "Click on an image to learn more.  "
+                "Click on an image to learn more.  " +
+
+
+                "Yellow Birch Forest. " +
+                "The Yellow Birch forest is a crucial part of the Woodland ecosystem. " +
+                "The Yellow Birch provides food and shelter for many types of birds and insects in the Woodland forest. " +
+                "The protection of Yellow Birch forests ensures the preservation of natural habitats and provides future generations with a healthy ecosystem. " +
+
+
+                "Wetlands. " +
+                "Wetlands play a vital role in the Woodland ecosystem. " +
+                "These provide habitats for amphibians, birds, insects, and plant life. " +
+                "Wetlands also purify water and reduce the risk of flooding by absorbing excess water. " +
+                "Conservation of wetlands ensures that the water remains clean, promotes life of various species, and maintains ecological balance in the Woodland."
               )
             }
             className="ml-4 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-gray-100 rounded-full p-5 focus:outline-none"
@@ -198,6 +211,55 @@ const ecosystem = () => {
           <br />
         </p>
       </div>
+
+
+
+      {/* Yellow Birch Forest and Wetlands */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 my-6">
+
+       
+        <section
+          data-cy="yellowBirchForest"
+          className="bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8"
+        >
+          <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
+            YELLOW BIRCH FOREST
+          </h2>
+
+          <p className="text-xl leading-loose text-gray-900 dark:text-yellow-100">
+            The Yellow Birch forest is a crucial part of the Woodland ecosystem. 
+            The Yellow Birch provides food and shelter for many types of birds and insects in the Woodland forest.
+          </p>
+
+          <p className="text-xl leading-loose mt-6 text-gray-900 dark:text-yellow-100">
+            The protection of Yellow Birch forests ensures the preservation of natural habitats and provides future generations with a healthy ecosystem.
+          </p>
+        </section>
+
+        
+        <section
+          data-cy="wetlands"
+           className="bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8"
+        >
+          <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
+            WETLANDS
+          </h2>
+
+         <p className="text-xl leading-loose text-gray-900 dark:text-yellow-100">
+            Wetlands play a vital role in the Woodland ecosystem. These provide habitats for amphibians, birds, insects, and plant life. Wetlands also purify water and reduce the risk of flooding by absorbing excess water.
+          </p>
+
+          <p className="text-xl leading-loose mt-6 text-gray-900 dark:text-yellow-100">
+            Conservation of wetlands ensures that the water remains clean, promotes life of various species, and maintains ecological balance in the Woodland.
+          </p>
+        </section>
+
+      </div>
+
+
+
+
+
 
       {/* ============================================
         Search Bar
