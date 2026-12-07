@@ -1,5 +1,5 @@
 // Authors:
-// Denzyl ALbarracin (A00473792)
+// Denzyl ALbarracin (A00473792), Princewill Ilomechine (A00478406)
 // Purpose: This file represents a site map component for the conservation area. 
 
 import React, { useState } from "react";
@@ -17,6 +17,8 @@ import sitting from "../assets/sitting.png";
 import birch from "../assets/birch.png";
 import mapData from "../assets/map.json";
 import tts from "../assets/tts";
+import { useKidsMode } from "../context/KidsModeContext";
+import KidsSitemap from "./KidsSitemap";
 
 const DEFAULT_CENTER = { lat: 44.6247822, lng: -63.920578 };
 // Points of Interest data should be moved to a separate JSON or data file
@@ -63,7 +65,7 @@ const pointsOfInterest = [
   },
 ];
 
-function SiteMap() {
+function OriginalSiteMap() {
   const [mapCenter, setMapCenter] = useState(DEFAULT_CENTER);
   const [mapZoom, setMapZoom] = useState(14);
   const [userLocation, setUserLocation] = useState(null);
@@ -280,6 +282,14 @@ function SiteMap() {
       </div>
     </APIProvider>
   );
+}
+
+function SiteMap({ dark }) {
+  const { kidsMode } = useKidsMode();
+
+  return kidsMode
+    ? <KidsSitemap dark={dark} />
+    : <OriginalSiteMap />;
 }
 
 export default SiteMap;

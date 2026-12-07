@@ -5,6 +5,7 @@
  *  Sam Oystreck (A00478278),
  *  Daniel Johnston (A00450815),
  *  ChatGPT
+ *  Princewill Ilomechine
  * @description React navigation bar component that supports both desktop and mobile layouts,
  * includes dark mode toggling, and provides responsive menu controls.
  */
@@ -13,6 +14,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom'; // Importing link component for navigation
 import logo from '../assets/logo.png'; // Importing the logo image
 import { IoMoon, IoSunny } from 'react-icons/io5'; // Importing icons for the dark mode toggle
+import { useKidsMode } from '../context/KidsModeContext';
+import KidsNavigation from './KidsNavigation';
 
 /**
  * Navigation Component
@@ -22,6 +25,7 @@ import { IoMoon, IoSunny } from 'react-icons/io5'; // Importing icons for the da
  */
 const Navigation = ({ toggleDarkMode, dark }) => {
   const [isOpen, setIsOpen] = useState(false); // State to manage the navigation menu
+  const { kidsMode, toggleKidsMode } = useKidsMode();
 
   /**
    * Toggles the state of the mobile navigation menu.
@@ -32,6 +36,15 @@ const Navigation = ({ toggleDarkMode, dark }) => {
   const toggleNav = () => {
     setIsOpen(!isOpen);
   };
+  // Display the child-friendly navigation
+  if (kidsMode) {
+   return (
+    <KidsNavigation
+      dark={dark}
+      toggleDarkMode={toggleDarkMode}
+    />
+    );
+  }
 
   return (
     <div>
@@ -52,14 +65,48 @@ const Navigation = ({ toggleDarkMode, dark }) => {
           <Link to="/ecommerce" className="py-2 px-4 hover:bg-yellow-400 hover:text-black rounded-lg">eCommerce</Link> {/* Link to eCommerce page */}
           <Link to="/contact" className="py-2 px-4 hover:bg-yellow-400 hover:text-black rounded-lg">Contact</Link> {/* Link to Contact page */}
         </div>
-        {/* Dark mode toggle button for desktop view */}
-        <div className="hidden md:flex items-center ml-4">
-          <button onClick={toggleDarkMode} className="flex items-center justify-center w-12 h-12 bg-black dark:bg-blue-400 rounded-full text-2xl focus:outline-none">
-            {dark ? <IoSunny className="text-yellow-500" /> : <IoMoon className="text-yellow-500" />}
-          </button>
-        </div>
+
+          {/* Kids Mode and dark mode buttons for desktop view */}
+       <div className="hidden md:flex items-center ml-4 gap-3">
+
+         {/* Kids Mode button */}
+          <button
+           type="button"
+           onClick={toggleKidsMode}
+           aria-pressed={kidsMode}
+           className={`px-3 py-2 rounded-full font-bold whitespace-nowrap ${
+           kidsMode
+        ? 'bg-yellow-400 text-black dark:bg-yellow-300 dark:text-black'
+        : 'bg-green-700 text-white dark:bg-green-400 dark:text-green-950'
+    }`}
+  >
+    {kidsMode ? 'Exit Kids Mode' : '🌱 Kids Mode'}
+    </button>
+
+    {/* Dark mode button */}
+    <button onClick={toggleDarkMode} className="flex items-center justify-center w-12 h-12 bg-black dark:bg-blue-400 rounded-full text-2xl focus:outline-none">
+    {dark ? <IoSunny className="text-yellow-500" /> : <IoMoon className="text-yellow-500" />}
+    </button>
+
+     </div>
+
         {/* Mobile menu toggle button */}
         <div className="flex items-center md:hidden">
+
+       {/* Kids Mode button for mobile view */}
+       <button
+       type="button"
+       onClick={toggleKidsMode}
+       aria-pressed={kidsMode}
+       className={`px-3 py-2 mr-3 rounded-full font-bold text-sm ${
+       kidsMode
+      ? 'bg-yellow-400 text-black dark:bg-yellow-300 dark:text-black'
+      : 'bg-green-700 text-white dark:bg-green-400 dark:text-green-950'
+  }`}
+>
+        {kidsMode ? 'Exit Kids Mode' : '🌱 Kids Mode'}
+         </button>
+
           <button onClick={toggleDarkMode} className="flex items-center justify-center w-12 h-12 bg-black dark:bg-blue-400 rounded-full text-2xl focus:outline-none mr-4">
             {dark ? <IoSunny className="text-yellow-500" /> : <IoMoon className="text-yellow-500" />}
           </button>
