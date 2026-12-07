@@ -225,7 +225,7 @@ useEffect(() => {
   data-cy="woodlandIntroduction"
   className="w-full max-w-4xl bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8 mb-8"
 >
-  <h2 className="text-2xl font-bold mb-4 text-green-900 dark:text-yellow-100">
+  <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
     OUR WOODLAND ECOSYSTEM
   </h2>
 
@@ -239,7 +239,7 @@ useEffect(() => {
 <Link
   to="/ecosystem"
   data-cy="eExploreEcosystemButton"
-  className="inline-block mt-6 px-6 py-3 bg-blue-300 text-blue-950 font-bold rounded-full"
+  className="inline-block mt-6 px-6 py-3 bg-blue-300 text-blue-950 rounded-full"
 >
   Explore Ecosystem →
 </Link>

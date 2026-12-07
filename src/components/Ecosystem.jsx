@@ -222,7 +222,7 @@ const ecosystem = () => {
           data-cy="yellowBirchForest"
           className="bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8"
         >
-          <h2 className="text-2xl font-bold mb-4 text-green-900 dark:text-yellow-100">
+          <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
             YELLOW BIRCH FOREST
           </h2>
 
@@ -241,7 +241,7 @@ const ecosystem = () => {
           data-cy="wetlands"
            className="bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8"
         >
-          <h2 className="text-2xl font-bold mb-4 text-green-900 dark:text-yellow-100">
+          <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
             WETLANDS
           </h2>
 
