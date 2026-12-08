@@ -10,4 +10,7 @@ export default defineConfig({
   build: {
     outDir: 'build', // CRA's default build output
   },
+  preview: {
+    allowedHosts: ['ugdev.cs-smu.ca'],
+  },
 });
