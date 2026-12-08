@@ -4,6 +4,7 @@
  *  Lakshay Bansal (A00467478),
  *  Daniel Johnston (A00450815)
  *  ChatGPT
+ *  Princewill Ilomechine (A00478406)
  * @description React component for the About page, featuring text-to-speech,
  * dynamic accordion sections, Tailwind styling, and species lists derived from
  * ecosystem data.
@@ -15,9 +16,11 @@ import data from '../data/EcosystemData';
 import outlookImage from "../assets/outlook.jpg";
 import { IoVolumeHigh, IoVolumeOff } from "react-icons/io5";
 import { AiOutlinePlus, AiOutlineMinus } from "react-icons/ai";
+import { useKidsMode } from "../context/KidsModeContext";
+import KidsAbout from "./KidsAbout";
 // removed unused tts import
 
-const About = () => {
+const OriginalAbout = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
 
 useEffect(() => {
@@ -407,6 +410,14 @@ useEffect(() => {
 
     </div>
   );
+};
+
+const About = ({ dark }) => {
+  const { kidsMode } = useKidsMode();
+
+  return kidsMode
+    ? <KidsAbout dark={dark} />
+    : <OriginalAbout />;
 };
 
 export default About;

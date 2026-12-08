@@ -1,6 +1,7 @@
 // Authors: Kunal Singla(A00461346)
 //          Sam Oystreck (A00478278)
 //          OpenAI ChatGPT
+//          Princewill Ilomechine (A00478406)
 // Purpose: This file holds the workings for a gallery
 
 //imports
@@ -12,8 +13,10 @@ import tts from "../assets/tts";
 //import { IoVolumeHigh } from 'react-icons/io5';
 import { IoVolumeHigh, IoVolumeMute } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
+import { useKidsMode } from "../context/KidsModeContext";
+import KidsGallery from "./KidsGallery";
 
-const Gallery = () => {
+const OriginalGallery = () => {
 
 const [isSpeaking, setIsSpeaking] = useState(false);
 
@@ -264,5 +267,12 @@ useEffect(() => {
 };
 
 
-export default Gallery;
+const Gallery = ({ dark }) => {
+  const { kidsMode } = useKidsMode();
 
+  return kidsMode
+    ? <KidsGallery dark={dark} />
+    : <OriginalGallery />;
+};
+
+export default Gallery;

@@ -1,0 +1,142 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+/*
+ * Kids Mode styling for the Woodland Conservation website.
+ * These styles only apply when Kids Mode is enabled.
+ * Author: Princewill Ilomechine (A00478406), OpenAI ChatGPT
+ */
+
+/* General appearance */
+.kids-mode {
+  font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+  background-color: #f0fce4;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* Dark mode compatibility */
+.dark .kids-mode {
+  background-color: #172e26;
+}
+
+/* Headings */
+.kids-mode h1,
+.kids-mode h2,
+.kids-mode h3 {
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* Paragraph readability */
+.kids-mode p {
+  line-height: 1.8;
+}
+
+/* Interactive buttons */
+.kids-mode button {
+  font-weight: bold;
+}
+
+/* Keyboard accessibility */
+.kids-mode button:focus-visible,
+.kids-mode a:focus-visible {
+  outline: 3px solid #16a34a;
+  outline-offset: 4px;
+}
+
+/* Animated Kids Mode welcome heading */
+.kids-mode .kids-welcome-title {
+  font-family: 'Fredoka', 'Comic Sans MS', cursive;
+  font-weight: 700;
+  line-height: 1.25;
+
+  background: linear-gradient(
+    90deg,
+    #fde047,
+    #bef264,
+    #7dd3fc,
+    #fde047
+  );
+
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation:
+    welcomeWobble 3s ease-in-out infinite,
+    welcomeGradient 6s linear infinite;
+}
+
+/* Playful wobble animation */
+@keyframes welcomeWobble {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-2deg) scale(1.02);
+  }
+
+  50% {
+    transform: rotate(0deg);
+  }
+
+  75% {
+    transform: rotate(2deg) scale(1.02);
+  }
+}
+
+/* Moving gradient animation */
+@keyframes welcomeGradient {
+  from {
+    background-position: 0% center;
+  }
+
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* Accessibility: respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .kids-mode .kids-welcome-title {
+    animation: none;
+  }
+}
+
+/* Improve heading visibility over illustrated backgrounds */
+.kids-mode .kids-welcome-title {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+}
+/* Kids Mode navigation animations */
+.kids-mode .kids-nav-link {
+  transition: transform 0.2s ease,
+              background-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.kids-mode .kids-nav-link:hover {
+  transform: translateY(-3px) scale(1.05);
+}
+
+.kids-mode .kids-nav-link:active {
+  transform: scale(0.95);
+}
+
+.kids-mode .kids-navigation button:focus-visible,
+.kids-mode .kids-nav-link:focus-visible {
+  outline: 3px solid #eab308;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kids-mode .kids-nav-link {
+    transition: none;
+  }
+
+  .kids-mode .kids-nav-link:hover,
+  .kids-mode .kids-nav-link:active {
+    transform: none;
+  }
+}

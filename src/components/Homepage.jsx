@@ -1,4 +1,4 @@
-// Authors: Lakshay Bansal (A00467478), Marko Ostrovitsa (A00448932), Ben Anderson (A00473343), Sam Oystreck (A00478278)
+// Authors: Lakshay Bansal (A00467478), Marko Ostrovitsa (A00448932), Ben Anderson (A00473343), Sam Oystreck (A00478278), Princewill Ilomechine (A00478406)
 // Purpose: To display the Contact section of the Woodland Conservation website
 
 //import React from "react";
@@ -11,6 +11,8 @@ import tts from "../assets/tts";
 //import { IoVolumeHigh } from "react-icons/io5";
 import { IoVolumeHigh, IoVolumeMute } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
+import { useKidsMode } from "../context/KidsModeContext";
+import KidsHomepage from "./KidsHomepage";
 
 const Homepage = ({ dark }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -28,6 +30,7 @@ useEffect(() => {
 }, []);
 
 const navigate = useNavigate();
+ const { kidsMode } = useKidsMode();
 
   const handleTextToSpeech = () => {
     const text = `
@@ -42,7 +45,7 @@ const navigate = useNavigate();
 
       Conservation Education
       Attend workshops on sustainability and biodiversity.
-      Learn more button.  
+      Learn more button.
 
       Volunteer & Support
       Join us in tree-planting events or contribute to our cause.
@@ -70,13 +73,17 @@ const navigate = useNavigate();
 
       Copyright 2025 Woodland Conservation Area. All Rights Reserved.
     `;
-  
+
     if (tts.isSpeaking()) {
       tts.stop();
     } else {
       tts.speak(text);
     }
   };
+  // Display the child-friendly homepage when Kids Mode is enabled
+    if (kidsMode) {
+    return <KidsHomepage dark={dark} />;
+    }
 
   return (
     <div data-cy="header"

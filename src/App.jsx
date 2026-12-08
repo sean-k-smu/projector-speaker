@@ -7,6 +7,7 @@
  *  Piper Barbour (A00473078)
  *  Danesh Elahi (A00479230)
  *  ChatGPT
+ *  Princewill Ilomechine (A00478406)
  * @description Root React component responsible for rendering the full application,
  * handling global dark mode state, and defining all routing between pages.
  */
@@ -30,6 +31,7 @@ import Edit from './components/Edit';
 import TalkingTrees from './components/talkingTrees/TalkingTrees';
 import TalkingTreePage from './components/talkingTrees/TalkingTreePage';
 import Layout from './components/Layout';
+import { KidsModeProvider } from './context/KidsModeContext';
 
 /**
  * Main App component that initializes routing and manages dark mode state.
@@ -62,14 +64,15 @@ useEffect(() => {
 }; //by Ornella Ingrid Uwayo (A00466302) for dark mode state persistence
 
   return (
-    <Router>
-      <Layout dark={dark} toggleDarkMode={darkModeHandler}>
-        <Routes>
+   <KidsModeProvider>
+     <Router>
+       <Layout dark={dark} toggleDarkMode={darkModeHandler}>
+         <Routes>
           <Route path="/" element={<Homepage dark={dark} />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/sitemap" element={<SiteMap />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/ecosystem" element={<Ecosystem />} />
+          <Route path="/about" element={<About dark={dark} />} />
+          <Route path="/sitemap" element={<SiteMap dark={dark} />} />
+          <Route path="/gallery" element={<Gallery dark={dark} />} />
+          <Route path="/ecosystem" element={<Ecosystem dark={dark} />} />
           <Route path="/naturalburial" element={<NaturalBurial />} />
           <Route path="/ecommerce" element={<Ecommerce />} />
           <Route path="/contact" element={<Contact />} />
@@ -79,9 +82,10 @@ useEffect(() => {
           <Route path="/edit" element={<Edit />} />
 	  <Route path="/talking-trees" element={<TalkingTrees />} />
 	  <Route path="/talking-trees/:treeId" element={<TalkingTreePage />} />
-        </Routes>
+         </Routes>
        </Layout>
-    </Router>
+      </Router>
+   </KidsModeProvider>
   );
 }
 

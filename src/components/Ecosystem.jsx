@@ -7,6 +7,7 @@
  *  Daniel Johnston (A00450815)
  *  Ben Anderson (A00473343)
  *  ChatGPT
+ *  Princewill Ilomechine (A00478406)
  * @description React component that renders the ecosystem page, including search,
  * infinite scrolling, and item detail modals.
  */
@@ -16,13 +17,15 @@ import data from '../data/EcosystemData'; // Importing images and info from data
 import tts from '../assets/tts';
 //import { IoVolumeHigh } from "react-icons/io5";
 import { IoVolumeHigh, IoVolumeMute } from "react-icons/io5"; // Added by Ornella Ingrid Uwayo A00466302 to add a mute button for TTS
+import { useKidsMode } from "../context/KidsModeContext";
+import KidsEcosystem from "./KidsEcosystem";
 
 /**
  * Ecosystem Component
  * @description Displays a searchable, scrollable grid of ecosystem items and a modal for details.
  * @returns {JSX.Element} Rendered ecosystem page.
  */
-const ecosystem = () => {
+const OriginalEcosystem = () => {
 
   /** 
    * @state selectedItem
@@ -389,4 +392,12 @@ const ecosystem = () => {
   );
 }
 
-export default ecosystem;
+const Ecosystem = ({ dark }) => {
+  const { kidsMode } = useKidsMode();
+
+  return kidsMode
+    ? <KidsEcosystem dark={dark} />
+    : <OriginalEcosystem />;
+};
+
+export default Ecosystem;
