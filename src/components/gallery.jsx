@@ -10,12 +10,28 @@ import axios from 'axios';
 import { useDropzone } from 'react-dropzone';
 import { serverHost } from '../constants';
 import tts from "../assets/tts";
-import { IoVolumeHigh } from 'react-icons/io5';
+//import { IoVolumeHigh } from 'react-icons/io5';
+import { IoVolumeHigh, IoVolumeMute } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 import { useKidsMode } from "../context/KidsModeContext";
 import KidsGallery from "./KidsGallery";
 
 const OriginalGallery = () => {
+
+const [isSpeaking, setIsSpeaking] = useState(false);
+
+useEffect(() => {
+  const handleSpeechChange = (event) => {
+    setIsSpeaking(event.detail.speaking);
+  };
+
+  window.addEventListener("speechstatechange", handleSpeechChange);
+
+  return () => {
+    window.removeEventListener("speechstatechange", handleSpeechChange);
+  };
+}, []);
+
   //Variables
   //Modal pannel
   const [description, setDescription] = useState('no description');
@@ -111,7 +127,7 @@ const OriginalGallery = () => {
     // The Upload page shows a preview, collects the description and sends both.
     // Only the File is passed: a File survives page navigation, a FormData doesn't.
     if (acceptedFiles.length === 0) return;
-    navigate("/upload", { state: { file: acceptedFiles[0] } });
+    navigate("/upload", { state: { file: acceptedFiles, position: 0}});
   };
 
   const fetchDescription = async (filename) => {
@@ -135,8 +151,8 @@ const OriginalGallery = () => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: { "image/*": [] },
-    // One photo at a time, so each photo gets its own description.
-    multiple: false,
+        // Several photos can be picked; the Upload page asks for a description for each one.
+    multiple: true,
   });
   // ----------------- PICTURE UPLOADING -----------------
 
@@ -171,7 +187,11 @@ const OriginalGallery = () => {
           onClick={handleTextToSpeech}
           className="ml-4 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-yellow-100 rounded-full p-5 focus:outline-none"
         >
-          <IoVolumeHigh className="text-3xl" />
+          {isSpeaking ? (
+  <IoVolumeHigh className="text-3xl" />
+) : (
+  <IoVolumeMute className="text-3xl" />
+)}
         </button>
       </h1>
       <p className="text-center text-lg text-gray-600 dark:text-yellow-100 mb-8">
@@ -237,7 +257,7 @@ const OriginalGallery = () => {
               className="rounded-lg mb-4 max-w-[80vw] max-h-[80vh] w-auto h-auto"
             />
             <p className="text-center text-gray-700 dark:text-yellow-100 font-calibri">
-              {description}
+              {description && description.length > 0 ? description : "No Description Available."}
             </p>
           </div>
         </div>

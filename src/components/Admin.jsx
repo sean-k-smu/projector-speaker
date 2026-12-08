@@ -21,6 +21,11 @@ const Admin = () => {
     const [description, setDescription] = useState('no description');
     const navigate = useNavigate();
 
+    // Admin authentication
+const [isAuthenticated, setIsAuthenticated] = useState(null);
+const [password, setPassword] = useState("");
+const [loginError, setLoginError] = useState("");
+
 
 
     // ----------------- POPULATING IMAGE ARRAYS -----------------
@@ -29,7 +34,7 @@ const Admin = () => {
 * 
 * @returns {Promise<void>}
 */
-    useEffect(() => {
+    /** useEffect(() => {
         async function getImages() {
             //Get the response.data from our axios request
             const approved = await axios.get(serverHost + "/api/acceptedImages")
@@ -40,7 +45,52 @@ const Admin = () => {
 
         getImages();
 
-    }, []);
+    }, []); */
+
+    // Check whether an admin session already exists
+useEffect(() => {
+    async function checkAdminStatus() {
+        try {
+            const response = await axios.get(
+                serverHost + "/api/admin/status",
+                { withCredentials: true }
+            );
+
+            setIsAuthenticated(response.data.isAdmin);
+        } catch (err) {
+            setIsAuthenticated(false);
+        }
+    }
+
+    checkAdminStatus();
+}, []);
+
+    // Added by Ornella Ingrid Uwayo (A00466302) to require admin authentication before fetching images
+    useEffect(() => {
+    if (isAuthenticated !== true) return;
+
+    async function getImages() {
+        try {
+            // Get approved images
+            const approved = await axios.get(
+                serverHost + "/api/acceptedImages"
+            );
+            setApprovedArray(approved.data);
+
+            // Get pending images
+            const pending = await axios.get(
+                serverHost + "/api/pendingImages",
+                { withCredentials: true }
+            );
+            setPendingArray(pending.data);
+
+        } catch (error) {
+            console.error("Failed to load images:", error);
+        }
+    }
+
+    getImages();
+}, [isAuthenticated]);
 
     const fetchPendingDescription = async (filename) => {
     try {
@@ -53,6 +103,47 @@ const Admin = () => {
     } catch (err) {
         console.error(err);
         setDescription("No description available.");
+    }
+};
+
+// ADMIN LOGIN added by Ornella Ingrid Uwayo (A00466302) to require admin authentication before accessing the admin page
+const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError("");
+
+    try {
+        const response = await axios.post(
+            serverHost + "/api/admin/login",
+            { password },
+            { withCredentials: true }
+        );
+
+        if (response.data.success) {
+            setIsAuthenticated(true);
+            setPassword("");
+        }
+    } catch (error) {
+        setLoginError(
+            error.response?.data?.message || "Login failed. Please try again."
+        );
+    }
+};
+
+// ADMIN LOGOUT by Ornella Ingrid Uwayo (A00466302) to allow admin to log out and clear session
+const handleLogout = async () => {
+    try {
+        await axios.post(
+            serverHost + "/api/admin/logout",
+            {},
+            { withCredentials: true }
+        );
+
+        setIsAuthenticated(false);
+        setApprovedArray([]);
+        setPendingArray([]);
+        setSelectedItem(null);
+    } catch (error) {
+        console.error("Logout failed:", error);
     }
 };
 
@@ -82,7 +173,7 @@ const fetchDescription = async (filename) => {
     const handleAccept = async (filename) => {
         try {
             //Ask server to accept
-            await axios.post(`${serverHost}/api/accept`, { filename });
+            await axios.post(`${serverHost}/api/accept`, { filename }, { withCredentials: true });
 
             // Update local arrays
             setPendingArray((prev) => prev.filter((f) => f !== filename));
@@ -106,7 +197,7 @@ const fetchDescription = async (filename) => {
     const handleDeny = async (filename) => {
         try {
             //Ask server to deny
-            await axios.post(`${serverHost}/api/deny`, { filename });
+            await axios.post(`${serverHost}/api/deny`, { filename }, { withCredentials: true });
 
             // Update local arrays
             setPendingArray((prev) => prev.filter((f) => f !== filename));
@@ -129,7 +220,7 @@ const fetchDescription = async (filename) => {
     const handleRemove = async (filename) => {
         try {
             // POST to server to delete image from accepted
-            await axios.post(`${serverHost}/api/remove`, { filename });
+            await axios.post(`${serverHost}/api/remove`, { filename }, { withCredentials: true });
 
             // Update local state arrays
             setApprovedArray((prev) => prev.filter((f) => f !== filename));
@@ -143,6 +234,48 @@ const fetchDescription = async (filename) => {
     // ----------------- REMOVE ACCEPTED -----------------
 
     // ----------------- DISPLAY PAGE -----------------
+
+
+// Show a loading message while checking the admin session
+if (isAuthenticated === null) {
+    return <p className="p-8 text-center">Checking admin access...</p>;
+}
+
+// Show the password screen if the user is not logged in
+if (isAuthenticated === false) {
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
+            <form
+                onSubmit={handleLogin}
+                className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md"
+            >
+                <h1 className="text-2xl font-bold text-center mb-6 text-gray-900 dark:text-yellow-100">
+                    Admin Login
+                </h1>
+
+                <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter admin password"
+                    className="w-full p-3 border rounded mb-4 text-gray-900"
+                    required
+                />
+
+                {loginError && (
+                    <p className="text-red-500 mb-4">{loginError}</p>
+                )}
+
+                <button
+                    type="submit"
+                    className="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 rounded"
+                >
+                    Log In
+                </button>
+            </form>
+        </div>
+    );
+}
     return (
 
         <div className="p-8 bg-gray-100 dark:bg-gray-900 min-h-screen">
@@ -150,6 +283,12 @@ const fetchDescription = async (filename) => {
                 <h1 className="text-7xl font-calibri text-center mb-6 text-gray-900 dark:text-yellow-100">
                     Woodland Conservation Area Admin Page
                 </h1>
+                <button
+  onClick={handleLogout}
+  className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-lg"
+>
+  Logout
+</button>
             </header>
 
             {/* Pending Grid */}
@@ -239,7 +378,7 @@ const fetchDescription = async (filename) => {
                         />
 
                         <p className="text-center text-gray-700 dark:text-yellow-100 font-calibri">
-                            {description}
+                            {description && description.length > 0 ? description : "No Description Available."}
                         </p>
 
                         {/* Buttons */}

@@ -4,13 +4,14 @@
  *  Lakshay Bansal (A00467478),
  *  Daniel Johnston (A00450815)
  *  ChatGPT
- *  Princewill Ilomechine (A00450815)
+ *  Princewill Ilomechine (A00478406)
  * @description React component for the About page, featuring text-to-speech,
  * dynamic accordion sections, Tailwind styling, and species lists derived from
  * ecosystem data.
  */
 
 import React, { useRef, useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import data from '../data/EcosystemData';
 import outlookImage from "../assets/outlook.jpg";
 import { IoVolumeHigh, IoVolumeOff } from "react-icons/io5";
@@ -20,6 +21,19 @@ import KidsAbout from "./KidsAbout";
 // removed unused tts import
 
 const OriginalAbout = () => {
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+useEffect(() => {
+  const handleSpeechChange = (event) => {
+    setIsSpeaking(event.detail.speaking);
+  };
+
+  window.addEventListener("speechstatechange", handleSpeechChange);
+
+  return () => {
+    window.removeEventListener("speechstatechange", handleSpeechChange);
+  };
+}, []);
   const [isPaused, setIsPaused] = useState(false);
 
   // ADDED: voices state used by the useEffect and handleTextToSpeech
@@ -58,17 +72,42 @@ const OriginalAbout = () => {
    */
   const handleTextToSpeech = () => {
     // pause/resume logic when an utterance exists
-    if (speechSynthesisRef.current && !isPaused) {
+    /*if (speechSynthesisRef.current && !isPaused) {
       window.speechSynthesis.pause();
       setIsPaused(true);
       return;
-    }
+    }*/
 
-    if (speechSynthesisRef.current && isPaused) {
+  if (speechSynthesisRef.current && !isPaused) {
+  window.speechSynthesis.pause();
+  setIsPaused(true);
+
+  window.dispatchEvent(
+    new CustomEvent("speechstatechange", {
+      detail: { speaking: false }
+    })
+  );
+
+  return;
+}
+
+    /** if (speechSynthesisRef.current && isPaused) {
       window.speechSynthesis.resume();
       setIsPaused(false);
       return;
-    }
+    } */
+   if (speechSynthesisRef.current && isPaused) {
+  window.speechSynthesis.resume();
+  setIsPaused(false);
+
+  window.dispatchEvent(
+    new CustomEvent("speechstatechange", {
+      detail: { speaking: true }
+    })
+  );
+
+  return;
+}
 
     // otherwise create and speak a new utterance
     textRef.current = `Welcome to the St. Margaret’s Bay Area Woodland Conservation Site.`;
@@ -95,9 +134,20 @@ const OriginalAbout = () => {
     window.speechSynthesis.speak(utterance);
     setIsPaused(false);
 
+    window.dispatchEvent(
+  new CustomEvent("speechstatechange", {
+    detail: { speaking: true }
+  })
+);
+
     utterance.onend = () => {
       speechSynthesisRef.current = null;
       setIsPaused(false);
+      window.dispatchEvent(
+  new CustomEvent("speechstatechange", {
+    detail: { speaking: false }
+  })
+);
     };
 
     utterance.onerror = () => {
@@ -152,7 +202,12 @@ const OriginalAbout = () => {
           data-cy="tts-toggle"
           className="ml-4 bg-blue-400 dark:bg-blue-500 text-black dark:text-yellow-100 rounded-full p-5"
         >
-          <IoVolumeHigh className="text-3xl" />
+          
+          {isSpeaking ? (
+  <IoVolumeHigh className="text-3xl" />
+) : (
+  <IoVolumeOff className="text-3xl" />
+)}
         </button>
       </div>
 
@@ -165,6 +220,38 @@ const OriginalAbout = () => {
           className="w-full h-auto max-w-4xl rounded-lg shadow-lg transform transition-transform duration-300 hover:scale-105"
         />
       </div>
+
+
+
+{/* Woodland Ecosystem Introduction */}
+<section
+  data-cy="woodlandIntroduction"
+  className="w-full max-w-4xl bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8 mb-8"
+>
+  <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
+    OUR WOODLAND ECOSYSTEM
+  </h2>
+
+  <p className="text-xl leading-loose text-gray-900 dark:text-yellow-100">
+    The Woodland is home to a diverse range of plants, animals,
+    and natural habitats. The Yellow Birch forest and wetlands
+    play an important role in maintaining biodiversity and
+    protecting the natural environment.
+  </p>
+
+<Link
+  to="/ecosystem"
+  data-cy="eExploreEcosystemButton"
+  className="inline-block mt-6 px-6 py-3 bg-blue-300 text-blue-950 rounded-full"
+>
+  Explore Ecosystem →
+</Link>
+
+</section>
+
+
+
+
 
       {/* Species Section */}
       <div className="w-full max-w-4xl mb-0">

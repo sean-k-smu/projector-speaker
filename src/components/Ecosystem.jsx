@@ -15,7 +15,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import data from '../data/EcosystemData'; // Importing images and info from data file
 import tts from '../assets/tts';
-import { IoVolumeHigh } from "react-icons/io5";
+//import { IoVolumeHigh } from "react-icons/io5";
+import { IoVolumeHigh, IoVolumeMute } from "react-icons/io5"; // Added by Ornella Ingrid Uwayo A00466302 to add a mute button for TTS
 import { useKidsMode } from "../context/KidsModeContext";
 import KidsEcosystem from "./KidsEcosystem";
 
@@ -31,6 +32,18 @@ const OriginalEcosystem = () => {
    * @description Holds the item currently opened in the modal. Null when closed.
    */
   const [selectedItem, setSelectedItem] = useState(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  useEffect(() => {
+    const handleSpeechChange = (event) => {
+        setIsSpeaking(event.detail.speaking);
+    };
+
+    window.addEventListener("speechstatechange", handleSpeechChange);
+
+    return () => {
+        window.removeEventListener("speechstatechange", handleSpeechChange);
+    };
+}, []);
 
   /**
    * closeModal
@@ -165,22 +178,91 @@ const OriginalEcosystem = () => {
                 "The Woodland is home to a vast and diverse ecosystem filled with many different species. " +
                 "Its terrain is also unique, featuring a mix of wetlands and forest. " +
                 "Use the search bar to explore species within the Woodland. " +
-                "Click on an image to learn more."
+                "Click on an image to learn more.  " +
+
+
+                "Yellow Birch Forest. " +
+                "The Yellow Birch forest is a crucial part of the Woodland ecosystem. " +
+                "The Yellow Birch provides food and shelter for many types of birds and insects in the Woodland forest. " +
+                "The protection of Yellow Birch forests ensures the preservation of natural habitats and provides future generations with a healthy ecosystem. " +
+
+
+                "Wetlands. " +
+                "Wetlands play a vital role in the Woodland ecosystem. " +
+                "These provide habitats for amphibians, birds, insects, and plant life. " +
+                "Wetlands also purify water and reduce the risk of flooding by absorbing excess water. " +
+                "Conservation of wetlands ensures that the water remains clean, promotes life of various species, and maintains ecological balance in the Woodland."
               )
             }
             className="ml-4 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-gray-100 rounded-full p-5 focus:outline-none"
           >
-            <IoVolumeHigh className="text-3xl" />
+            {isSpeaking ? (
+    <IoVolumeMute className="text-3xl" />
+) : (
+    <IoVolumeHigh className="text-3xl" />
+)} 
+
           </button>
         </div>
 
         <p className="text-2xl pt-4 text-center text-black dark:text-yellow-100">
-          The Woodland is home to a vast and diverse ecosystem filled with many different species.
+          The Woodland is a home to a vast and diverse ecosystem filled with many different species.
           Its terrain is also unique, featuring a mix of wetlands and forest.
           Use the search bar to explore species within the Woodland.
           Click on an image to learn more.
+          <br />
+          <br />
         </p>
       </div>
+
+
+
+      {/* Yellow Birch Forest and Wetlands */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 my-6">
+
+       
+        <section
+          data-cy="yellowBirchForest"
+          className="bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8"
+        >
+          <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
+            YELLOW BIRCH FOREST
+          </h2>
+
+          <p className="text-xl leading-loose text-gray-900 dark:text-yellow-100">
+            The Yellow Birch forest is a crucial part of the Woodland ecosystem. 
+            The Yellow Birch provides food and shelter for many types of birds and insects in the Woodland forest.
+          </p>
+
+          <p className="text-xl leading-loose mt-6 text-gray-900 dark:text-yellow-100">
+            The protection of Yellow Birch forests ensures the preservation of natural habitats and provides future generations with a healthy ecosystem.
+          </p>
+        </section>
+
+        
+        <section
+          data-cy="wetlands"
+           className="bg-blue-100 dark:bg-gray-800 rounded-xl shadow-lg p-8"
+        >
+          <h2 className="text-2xl mb-4 text-gray-900 dark:text-yellow-100">
+            WETLANDS
+          </h2>
+
+         <p className="text-xl leading-loose text-gray-900 dark:text-yellow-100">
+            Wetlands play a vital role in the Woodland ecosystem. These provide habitats for amphibians, birds, insects, and plant life. Wetlands also purify water and reduce the risk of flooding by absorbing excess water.
+          </p>
+
+          <p className="text-xl leading-loose mt-6 text-gray-900 dark:text-yellow-100">
+            Conservation of wetlands ensures that the water remains clean, promotes life of various species, and maintains ecological balance in the Woodland.
+          </p>
+        </section>
+
+      </div>
+
+
+
+
+
 
       {/* ============================================
         Search Bar
@@ -266,7 +348,11 @@ const OriginalEcosystem = () => {
               }
               className="absolute top-2 left-2 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-gray-100 rounded-full p-2 focus:outline-none"
             >
-              <IoVolumeHigh className="text-xl" />
+              {isSpeaking ? (
+    <IoVolumeMute className="text-3xl" /> // Added by Ornella Ingrid Uwayo A00466302 to add a mute button for TTS
+) : (
+    <IoVolumeHigh className="text-3xl" />
+)}
             </button>
 
             {/* Close Button */}
@@ -275,7 +361,9 @@ const OriginalEcosystem = () => {
                * @event onClick
                * @description Closes modal and clears selectedItem.
                */
-              onClick={closeModal}
+              /** onClick={closeModal} */
+              onClick={() => {tts.stop();closeModal();}} /** Added by Ornella Ingrid Uwayo A00466302 to make
+              the sound stop when closing the modal */
               className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2"
             >
               ✕

@@ -25,7 +25,8 @@ if (!filename) return <Navigate to="/admin" replace />;
     {
         filename,
         description: prompt
-    }
+    },
+    { withCredentials: true }
 );
 
       // Optionally, you can navigate to another page or show a success message here

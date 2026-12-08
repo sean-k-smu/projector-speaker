@@ -1,18 +1,34 @@
 // Authors: Lakshay Bansal (A00467478), Marko Ostrovitsa (A00448932), Ben Anderson (A00473343), Sam Oystreck (A00478278), Princewill Ilomechine (A00478406)
 // Purpose: To display the Contact section of the Woodland Conservation website
 
-import React from "react";
+//import React from "react";
+import React, { useState, useEffect } from "react";
 import dayBackground from "../assets/DSC08560b-scaled.jpg"; // Daytime forest image
 import nightBackground from "../assets/DSC08560b-scaled.jpg"; // Nighttime forest image
 import { FaTree, FaLeaf, FaSeedling, FaMapMarkedAlt } from "react-icons/fa";
 import { BsArrowRightCircle } from "react-icons/bs";
 import tts from "../assets/tts";
-import { IoVolumeHigh } from "react-icons/io5";
+//import { IoVolumeHigh } from "react-icons/io5";
+import { IoVolumeHigh, IoVolumeMute } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { useKidsMode } from "../context/KidsModeContext";
 import KidsHomepage from "./KidsHomepage";
 
 const Homepage = ({ dark }) => {
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+useEffect(() => {
+  const handleSpeechChange = (event) => {
+    setIsSpeaking(event.detail.speaking);
+  };
+
+  window.addEventListener("speechstatechange", handleSpeechChange);
+
+  return () => {
+    window.removeEventListener("speechstatechange", handleSpeechChange);
+  };
+}, []);
+
 const navigate = useNavigate();
  const { kidsMode } = useKidsMode();
 
@@ -89,7 +105,12 @@ const navigate = useNavigate();
             onClick={handleTextToSpeech}
             className="ml-4 -mt-12 bg-yellow-400 text-gray-900 dark:bg-yellow-500 dark:text-gray-100 rounded-full p-5 focus:outline-none"
           >
-            <IoVolumeHigh className="text-3xl" />
+            
+            {isSpeaking ? (
+  <IoVolumeHigh className="text-3xl" />
+) : (
+  <IoVolumeMute className="text-3xl" />
+)}
           </button>
         </div>
 

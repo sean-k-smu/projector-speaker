@@ -3,7 +3,9 @@
 //Purpose: Contains the server which serves as the backbone to the gallery and admin pages
 
 //Imports
+const crypto = require('crypto'); // Added by Ornella Ingrid Uwayo (A00466302) for session management
 const express = require('express');
+const session = require('express-session'); //Added by Ornella Ingrid Uwayo (A00466302) for session management
 const server = express();
 const cors = require('cors');
 const path = require("path");
@@ -14,8 +16,107 @@ const siteHost = process.env.SITE_ORIGIN;
 
 // ----------------- SETUP -----------------
 //Ensures server will act properly
-server.use(cors({ origin: siteHost }));
+//server.use(cors({ origin: siteHost }));
+server.use(cors({
+    origin: siteHost,
+    credentials: true
+}));
 server.use(express.json());
+
+//Added by Ornella Ingrid Uwayo (A00466302) for session management
+server.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 2 * 60 * 60 * 1000
+    }
+})); 
+
+// ADMIN LOGIN
+server.post('/api/admin/login', (req, res) => {
+    const enteredPassword = req.body.password;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+
+    if (!adminPassword) {
+        return res.status(500).json({
+            success: false,
+            message: 'Admin password is not configured.'
+        });
+    }
+
+    if (typeof enteredPassword !== 'string') {
+        return res.status(400).json({
+            success: false,
+            message: 'Please enter a password.'
+        });
+    }
+
+    const enteredBuffer = Buffer.from(enteredPassword);
+    const correctBuffer = Buffer.from(adminPassword);
+
+    const passwordIsCorrect =
+        enteredBuffer.length === correctBuffer.length &&
+        crypto.timingSafeEqual(enteredBuffer, correctBuffer);
+
+    if (!passwordIsCorrect) {
+        return res.status(401).json({
+            success: false,
+            message: 'Incorrect password.'
+        });
+    }
+
+    req.session.isAdmin = true;
+
+    req.session.save((err) => {
+        if (err) {
+            return res.status(500).json({
+                success: false,
+                message: 'Login failed.'
+            });
+        }
+
+        res.json({ success: true });
+    });
+});
+
+// ADMIN LOGOUT
+server.post('/api/admin/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            return res.status(500).json({
+                success: false
+            });
+        }
+
+        res.clearCookie('connect.sid');
+        res.json({ success: true });
+    });
+});
+
+// CHECK ADMIN LOGIN STATUS
+server.get('/api/admin/status', (req, res) => {
+    res.json({
+        isAdmin: req.session.isAdmin === true
+    });
+});
+
+
+
+// CHECK IF USER IS AN ADMIN
+const requireAdmin = (req, res, next) => {
+    if (req.session && req.session.isAdmin === true) {
+        return next();
+    }
+
+    return res.status(401).json({
+        success: false,
+        message: 'Admin access required.'
+    });
+};
 
 //Setting up directory
 const directory = path.resolve();
@@ -140,7 +241,8 @@ server.get("/api/acceptedImages", (req, res) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  */
-server.get("/api/pendingImages", (req, res) => {
+//server.get("/api/pendingImages", (req, res) => {
+server.get("/api/pendingImages", requireAdmin, (req, res) => {    
     fs.readdir(path.join(directory, "gallery_uploads/pending"), (err, fileNames) => {
         if (err) {
             console.log("Failed to read images");
@@ -160,7 +262,8 @@ server.get("/api/pendingImages", (req, res) => {
  *   description: "new description"
  * }
  */
-server.post("/api/updateDescription", (req, res) => {
+//server.post("/api/updateDescription", (req, res) => {
+server.post("/api/updateDescription", requireAdmin, (req, res) => {    
 
     const filename = safeName(req.body.filename);
     const description = req.body.description ?? "";
@@ -207,7 +310,8 @@ server.post("/api/updateDescription", (req, res) => {
  * @param {Object} req - Express request object containing { filename }
  * @param {Object} res - Express response object
  */
-server.post("/api/accept", (req, res) => {
+//server.post("/api/accept", (req, res) => {
+server.post("/api/accept", requireAdmin, (req, res) => {
 
     const filename = safeName(req.body.filename);
 
@@ -282,8 +386,8 @@ server.post("/api/accept", (req, res) => {
  * @param {Object} req - Express request object containing { filename }
  * @param {Object} res - Express response object
  */
-server.post("/api/deny", (req, res) => {
-
+//server.post("/api/deny", (req, res) => {
+server.post("/api/deny", requireAdmin, (req, res) => {
     const filename = safeName(req.body.filename);
 
     if (!filename) {
@@ -327,7 +431,7 @@ server.post("/api/deny", (req, res) => {
 });
 
 
-server.post("/api/remove", (req, res) => {
+server.post("/api/remove", requireAdmin, (req, res) => {
 
     const filename = safeName(req.body.filename);
 
@@ -405,7 +509,8 @@ server.post("/api/upload", upload.array("image"), (req, res) => {
 //Serves static images to be accessed by the fronted
 //Makes images in gallery_uploads/accepted accessable from https://pathname/gallery/imagename
 server.use("/api/accepted", express.static(path.join(directory, "gallery_uploads/accepted")));
-server.use("/api/pending", express.static(path.join(directory, "gallery_uploads/pending")));
+//server.use("/api/pending", express.static(path.join(directory, "gallery_uploads/pending")));
+server.use("/api/pending", requireAdmin, express.static(path.join(directory, "gallery_uploads/pending")));
 
 
 //Starts the server - while on SSH access using http://ugdev.cs-smu.ca:3100/api
