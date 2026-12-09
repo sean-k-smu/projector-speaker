@@ -175,6 +175,7 @@ useEffect(() => {
   // ----------------- DISPLAY GALLERY DOWN -----------------
 
   // ----------------- DISPLAY THE GALLERY -----------------
+  
   return (
     <div className="p-8 bg-gray-100 dark:bg-gray-900 min-h-screen">
 
@@ -228,20 +229,23 @@ useEffect(() => {
           >
             {/* Image */}
             <img
-              src={`${serverHost}/api/accepted/${filename}`}
-              alt={filename}
-              className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-110"
-            />
+            data-cy="gallery-image"
+            src={`${serverHost}/api/accepted/${filename}`}
+            alt={filename}
+            className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-110"
+          />
+
           </div>
         ))}
       </div>
       
       {/* Modal for displaying the selected item's details */}
       {selectedItem && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 ">
+        <div data-cy="image-modal" className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 ">
           {/* Modal container scales with image */}
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 relative max-w-[90vw] max-h-[90vh] overflow-auto">
             <button
+              data-cy="modal-close"
               className="absolute top-2 right-2 bg-yellow-500 text-white rounded-full p-2"
               onClick={() => {
                 closeModal();
@@ -256,7 +260,11 @@ useEffect(() => {
               alt={selectedItem}
               className="rounded-lg mb-4 max-w-[80vw] max-h-[80vh] w-auto h-auto"
             />
-            <p className="text-center text-gray-700 dark:text-yellow-100 font-calibri">
+            
+            <p
+            data-cy="description-text"
+            className="text-center text-gray-700 dark:text-yellow-100 font-calibri"
+          >
               {description && description.length > 0 ? description : "No Description Available."}
             </p>
           </div>
