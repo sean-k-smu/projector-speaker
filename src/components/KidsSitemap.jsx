@@ -5,123 +5,91 @@
  */
 
 import React, { useState, useEffect } from "react";
-import {
-  APIProvider,
-  Map,
-  Marker,
-  AdvancedMarker,
-} from "@vis.gl/react-google-maps";
 
 import {
   IoVolumeHigh,
-  IoLocation,
   IoClose,
-  IoNavigate,
 } from "react-icons/io5";
 
-import trailHead from "../assets/hiking.png";
-import farm from "../assets/farm.png";
-import well from "../assets/water-well.png";
-import sitting from "../assets/sitting.png";
-import birch from "../assets/birch.png";
+import woodlandMap from "../assets/kids/Map.webp";
 
 import dayBackground from "../assets/kids/kids-forest-day.webp";
 import nightBackground from "../assets/kids/kids-forest-night.webp";
 
 import tts from "../assets/tts";
-
-const DEFAULT_CENTER = {
-  lat: 44.6247822,
-  lng: -63.920578,
-};
+import wellIcon from "../assets/kids/landmarks/well.png";
+import foundationIcon from "../assets/kids/landmarks/foundation.png";
+import sittingAreaIcon from "../assets/kids/landmarks/sitting-area.png";
+import yellowBirchIcon from "../assets/kids/landmarks/yellow-birch.png";
+import labyrinthIcon from "../assets/kids/landmarks/labyrinth.png";
+import wetlandsIcon from "../assets/kids/landmarks/wetlands.png";
 
 const pointsOfInterest = [
   {
     id: 1,
-    name: "Adventure Starting Point",
-    originalName: "Trailhead",
-    emoji: "🥾",
-    googlePosition: {
-      lat: 44.625028,
-      lng: -63.921417,
-    },
-    icon: trailHead,
-    color: "bg-green-100 dark:bg-green-900",
+    name: "Water Well",
+    image: wellIcon,
+    x: 18.7,
+    y: 23.4,
+    color: "bg-blue-100 dark:bg-blue-900",
     description:
-      "Your adventure begins here! Follow the one-kilometre woodland trail behind St. Paul's Church and discover the wonders of nature.",
+      "Long ago, people collected water from this well. It helped families and their neighbours get the water they needed.",
   },
   {
     id: 2,
-    name: "Hidden History",
-    originalName: "Farmhouse Foundation",
-    emoji: "🏚️",
-    googlePosition: {
-      lat: 44.625833,
-      lng: -63.920972,
-    },
-    icon: farm,
+    name: "Foundation",
+    image: foundationIcon,
+    x: 36,
+    y: 28,
     color: "bg-yellow-100 dark:bg-yellow-900",
     description:
       "Can you spot the old stones? A farming family once lived in a little cabin here. These stones help tell the story of their home.",
   },
   {
     id: 3,
-    name: "The Old Water Well",
-    originalName: "Well",
-    emoji: "💧",
-    googlePosition: {
-      lat: 44.624022,
-      lng: -63.920028,
-    },
-    icon: well,
-    color: "bg-blue-100 dark:bg-blue-900",
-    description:
-      "Long ago, people collected water from this well. It helped families and their neighbours get the water they needed.",
-  },
-  {
-    id: 4,
-    name: "Nature Rest Stop",
-    originalName: "Sitting Area",
-    emoji: "🦋",
-    googlePosition: {
-      lat: 44.625028,
-      lng: -63.920417,
-    },
-    icon: sitting,
+    name: "Sitting Area",
+    image: sittingAreaIcon,
+    x: 29.2,
+    y: 32,
     color: "bg-purple-100 dark:bg-purple-900",
     description:
       "Take a little break here. Listen to the wind, look at the trees and see what wonderful sounds you can hear.",
   },
   {
-    id: 5,
-    name: "The Golden Trees",
-    originalName: "Coastal Yellow Birch",
-    emoji: "🌳",
-    googlePosition: {
-      lat: 44.624,
-      lng: -63.920056,
-    },
-    icon: birch,
+    id: 4,
+    name: "Yellow Birch",
+    image: yellowBirchIcon,
+    x: 37.7,
+    y: 40,
     color: "bg-orange-100 dark:bg-orange-900",
     description:
       "Look for the beautiful yellow birch trees! Their golden bark makes them special and easier to recognise.",
   },
+  {
+    id: 5,
+    name: "The Labyrinth",
+    image: labyrinthIcon,
+    x: 45.5,
+    y: 51,
+    color: "bg-indigo-100 dark:bg-indigo-900",
+    description:
+      "Follow the winding path of the labyrinth. Take your time, enjoy nature and see if you can find your way to the centre!",
+  },
+  {
+    id: 6,
+    name: "Wetlands",
+    image: wetlandsIcon,
+    x: 65,
+    y: 74,
+    color: "bg-teal-100 dark:bg-teal-900",
+    description:
+      "Wetlands are special places where land and water meet. They provide homes for many amazing plants and animals.",
+  },
 ];
 
 const KidsSitemap = ({ dark }) => {
-  const [mapCenter, setMapCenter] =
-    useState(DEFAULT_CENTER);
-
-  const [mapZoom, setMapZoom] = useState(16);
-
-  const [userLocation, setUserLocation] =
-    useState(null);
-
-  const [selectedPoi, setSelectedPoi] =
-    useState(null);
-
-  const [locationMessage, setLocationMessage] =
-    useState("");
+  const [selectedPoi, setSelectedPoi] = useState(null);
+  const [visitedLocations, setVisitedLocations] = useState([]);
 
   // Stop narration when leaving the page
   useEffect(() => {
@@ -133,95 +101,41 @@ const KidsSitemap = ({ dark }) => {
   }, []);
 
   const listenToIntroduction = () => {
-    tts.toggleSpeak(
-      "Welcome to your adventure map! " +
-      "Every great explorer needs a map. " +
-      "Tap a marker or choose an adventure spot " +
-      "to discover something special about our woodland. " +
-      "Remember to stay on the trails and explore with an adult."
-    );
-  };
+  tts.toggleSpeak(
+    "Welcome to your adventure map! " +
+    "Tap any of the six landmarks to discover " +
+    "something special about our woodland. " +
+    "Can you discover them all? " +
+    "Remember to explore with an adult."
+  );
+};
 
-  // Select a location and move the map to it
-  const selectLocation = (poi) => {
-    if (tts.isSpeaking()) {
-      tts.stop();
-    }
+const selectLocation = (poi) => {
+  if (tts.isSpeaking()) {
+    tts.stop();
+  }
 
-    setSelectedPoi(poi);
-    setMapCenter(poi.googlePosition);
-    setMapZoom(18);
-  };
+  setSelectedPoi(poi);
 
-  const closeLocation = () => {
-    if (tts.isSpeaking()) {
-      tts.stop();
-    }
+  setVisitedLocations((previous) =>
+    previous.includes(poi.id)
+      ? previous
+      : [...previous, poi.id]
+  );
+};
 
-    setSelectedPoi(null);
-  };
+const closeLocation = () => {
+  if (tts.isSpeaking()) {
+    tts.stop();
+  }
 
-  const resetMap = () => {
-    closeLocation();
-    setMapCenter(DEFAULT_CENTER);
-    setMapZoom(16);
-  };
+  setSelectedPoi(null);
+};
 
-  // Request the visitor's location
-  const handleUseMyLocation = () => {
-    if (!navigator.geolocation) {
-      setLocationMessage(
-        "Your browser cannot show your location."
-      );
-      return;
-    }
-
-    setLocationMessage("Finding your location...");
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coords = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-
-        setUserLocation(coords);
-        setMapCenter(coords);
-        setMapZoom(16);
-
-        setLocationMessage(
-          "Your location is now shown on the map!"
-        );
-      },
-      () => {
-        setLocationMessage(
-          "We couldn't find your location. Ask an adult to check your location settings."
-        );
-      }
-    );
-  };
-
-  // Open the selected destination in Google Maps
-  const handleGetDirections = () => {
-    if (!selectedPoi) return;
-
-    const { lat, lng } =
-      selectedPoi.googlePosition;
-
-    let url =
-      `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-
-    if (userLocation) {
-      url +=
-        `&origin=${userLocation.lat},${userLocation.lng}`;
-    }
-
-    window.open(
-      url,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  };
+const resetMap = () => {
+  closeLocation();
+  setVisitedLocations([]);
+};
 
   return (
     <div
@@ -292,20 +206,20 @@ const KidsSitemap = ({ dark }) => {
               Tap to Discover
             </h3>
 
-            <p>Tap a marker to learn about a place.</p>
+            <p>Tap a landmark to learn about a place.</p>
 
           </div>
 
           <div className="bg-blue-100 dark:bg-blue-900
             rounded-3xl p-6 text-center shadow-md">
 
-            <div className="text-5xl mb-4">🔍</div>
+            <div className="text-5xl mb-4">🔊</div>
 
             <h3 className="text-xl font-bold mb-2">
-              Zoom In
+              Listen and Learn
             </h3>
 
-            <p>Use the plus and minus buttons to look closer.</p>
+            <p>Listen to the story behind each landmark.</p>
 
           </div>
 
@@ -315,10 +229,10 @@ const KidsSitemap = ({ dark }) => {
             <div className="text-5xl mb-4">🧭</div>
 
             <h3 className="text-xl font-bold mb-2">
-              Explore the Map
+              Discover Them All
             </h3>
 
-            <p>Move the map to discover different places.</p>
+            <p>Discover all six landmarks to complete your adventure.</p>
 
           </div>
 
@@ -327,206 +241,189 @@ const KidsSitemap = ({ dark }) => {
       </section>
 
       {/* Interactive Map */}
-      <section className="px-4 md:px-6 pb-14">
+<section className="px-4 md:px-6 pb-14">
 
-        <div className="max-w-6xl mx-auto
-          bg-white dark:bg-gray-800 rounded-3xl
-          overflow-hidden shadow-xl border-2
-          border-green-200 dark:border-green-800">
+  <div className="max-w-6xl mx-auto
+    bg-white dark:bg-gray-800 rounded-3xl
+    overflow-hidden shadow-xl border-2
+    border-green-200 dark:border-green-800">
 
-          {/* Map Controls */}
-          <div className="p-5 flex flex-wrap
-            justify-between items-center gap-4">
+    {/* Map Controls */}
+    <div className="p-5 flex flex-wrap
+      justify-between items-center gap-4">
 
-            <h2 className="text-2xl font-bold">
-              🌲 Woodland Adventure Map
-            </h2>
+      <h2 className="text-2xl font-bold">
+        🌲 Woodland Adventure Map
+      </h2>
 
-            <div className="flex flex-wrap gap-3">
+      <button
+        type="button"
+        onClick={resetMap}
+        data-cy="kids-map-reset"
+        className="bg-green-700 hover:bg-green-600
+        text-white rounded-full px-5 py-3"
+      >
+        Reset Adventure
+      </button>
 
-              <button
-                type="button"
-                onClick={handleUseMyLocation}
-                data-cy="kids-map-location"
-                className="inline-flex items-center gap-2
-                bg-blue-700 hover:bg-blue-600
-                text-white rounded-full px-5 py-3"
-              >
-                <IoLocation className="text-xl" />
-                Find My Location
-              </button>
+    </div>
 
-              <button
-                type="button"
-                onClick={resetMap}
-                data-cy="kids-map-reset"
-                className="bg-green-700 hover:bg-green-600
-                text-white rounded-full px-5 py-3"
-              >
-                Reset Map
-              </button>
+    {/* Explorer Progress */}
+    <div className="px-6 pb-6">
 
-            </div>
+      <p className="text-center font-bold mb-3">
+        ⭐ Landmarks Discovered: {visitedLocations.length}
+        /{pointsOfInterest.length}
+      </p>
 
-          </div>
+      <div
+        role="progressbar"
+        aria-label="Landmarks discovered"
+        aria-valuemin={0}
+        aria-valuemax={pointsOfInterest.length}
+        aria-valuenow={visitedLocations.length}
+        className="w-full h-5 bg-gray-200
+        dark:bg-gray-700 rounded-full overflow-hidden"
+      >
+        <div
+          className="h-full bg-green-500 rounded-full
+          motion-safe:transition-all motion-safe:duration-500"
+          style={{
+            width: `${
+              (visitedLocations.length /
+                pointsOfInterest.length) * 100
+            }%`,
+          }}
+        />
+      </div>
 
-          {locationMessage && (
-            <p
-              role="status"
-              className="px-5 pb-4 text-sm"
-            >
-              {locationMessage}
-            </p>
+      {visitedLocations.length === pointsOfInterest.length && (
+        <p className="text-center text-xl font-bold mt-4
+          text-green-700 dark:text-green-300">
+          🎉 Congratulations, Woodland Explorer!
+          You discovered every landmark!
+        </p>
+      )}
+
+    </div>
+
+    {/* Illustrated Woodland Map */}
+    <div
+      data-cy="kids-interactive-map"
+      className="relative w-full max-w-3xl mx-auto"
+    >
+
+      <img
+        src={woodlandMap}
+        alt="Illustrated map of the Woodland Conservation Area"
+        className="block w-full h-auto"
+      />
+
+      {/* Clickable Landmarks */}
+      {pointsOfInterest.map((poi) => (
+        <button
+          key={poi.id}
+          type="button"
+          aria-label={`Discover ${poi.name}`}
+          aria-pressed={selectedPoi?.id === poi.id}
+          title={poi.name}
+          data-cy={`kids-map-marker-${poi.id}`}
+          onClick={() => selectLocation(poi)}
+          style={{
+            left: `${poi.x}%`,
+            top: `${poi.y}%`,
+            width: poi.id === 6 ? "20%" : poi.id === 4 ? "12%" : "8%",
+            height: poi.id === 6 ? "18%" : poi.id === 4 ? "12%" : "8%",
+            transform: "translate(-50%, -50%)",
+          }}
+          className={`absolute z-10 min-w-8 min-h-8
+            rounded-xl cursor-pointer bg-transparent border-2
+            motion-safe:transition-all
+            ${selectedPoi?.id === poi.id
+              ? "border-orange-500 ring-4 ring-yellow-300"
+              : visitedLocations.includes(poi.id)
+              ? "border-green-600"
+              : "border-transparent hover:border-yellow-400 hover:bg-yellow-200/20"
+            }`}
+        >
+          {visitedLocations.includes(poi.id) && (
+            <span className="absolute -top-2 -right-2
+              bg-green-600 text-white rounded-full
+              w-5 h-5 text-xs flex items-center justify-center">
+              ✓
+            </span>
           )}
+        </button>
+      ))}
 
-          {/* Google Maps */}
-          <APIProvider
-            apiKey={
-              import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+    </div>
+
+    <p className="text-center text-sm p-4">
+      Tap a landmark to discover its story.
+      This illustrated map is not intended for precise navigation.
+    </p>
+
+    {/* Selected Landmark Information */}
+    {selectedPoi && (
+      <div
+        data-cy="kids-map-poi"
+        className={`${selectedPoi.color}
+          p-6 md:p-8 relative`}
+      >
+
+        <button
+          type="button"
+          onClick={closeLocation}
+          aria-label="Close location information"
+          className="absolute top-4 right-4
+          bg-white text-green-900 rounded-full
+          p-2 shadow-md"
+        >
+          <IoClose className="text-2xl" />
+        </button>
+
+        <div className="text-center">
+
+          <img
+                src={selectedPoi.image}
+                alt={selectedPoi.name}
+                className="w-28 h-28 md:w-36 md:h-36 object-contain mx-auto mb-4"
+              />
+
+          <h2 className="text-3xl font-bold mb-2">
+            {selectedPoi.name}
+          </h2>
+
+
+          <p className="text-xl max-w-3xl
+            mx-auto mb-6">
+            {selectedPoi.description}
+          </p>
+
+          <button
+            type="button"
+            onClick={() =>
+              tts.toggleSpeak(
+                `${selectedPoi.name}. ` +
+                selectedPoi.description
+              )
             }
+            className="inline-flex items-center gap-2
+            bg-green-700 hover:bg-green-600
+            text-white rounded-full px-6 py-3"
           >
-
-            <div
-              data-cy="kids-interactive-map"
-              className="w-full h-[450px] md:h-[600px]"
-            >
-
-              <Map
-                style={{
-                  width: "100%",
-                  height: "100%",
-                }}
-                center={mapCenter}
-                zoom={mapZoom}
-                mapId={
-                  import.meta.env.VITE_GOOGLE_MAPS_MAP_ID
-                }
-                gestureHandling="cooperative"
-                zoomControl={true}
-                onCameraChanged={(event) => {
-                  const { center, zoom } = event.detail;
-
-                  setMapCenter(center);
-                  setMapZoom(zoom);
-                }}
-              >
-
-                {userLocation && (
-                  <Marker position={userLocation} />
-                )}
-
-                {pointsOfInterest.map((poi) => (
-                  <AdvancedMarker
-                    key={poi.id}
-                    position={poi.googlePosition}
-                    title={poi.name}
-                    onClick={() => selectLocation(poi)}
-                  >
-
-                    <div className="bg-white rounded-full
-                      p-2 border-2 border-green-600
-                      shadow-lg cursor-pointer">
-
-                      <img
-                        src={poi.icon}
-                        alt={poi.name}
-                        className="w-10 h-10 object-contain"
-                      />
-
-                    </div>
-
-                  </AdvancedMarker>
-                ))}
-
-              </Map>
-
-            </div>
-
-          </APIProvider>
-
-          {/* Selected Location Information */}
-          {selectedPoi && (
-            <div
-              data-cy="kids-map-poi"
-              className={`${selectedPoi.color}
-                p-6 md:p-8 relative`}
-            >
-
-              <button
-                type="button"
-                onClick={closeLocation}
-                aria-label="Close location information"
-                className="absolute top-4 right-4
-                bg-white text-green-900 rounded-full
-                p-2 shadow-md"
-              >
-                <IoClose className="text-2xl" />
-              </button>
-
-              <div className="text-center">
-
-                <div className="text-6xl mb-4">
-                  {selectedPoi.emoji}
-                </div>
-
-                <h2 className="text-3xl font-bold mb-2">
-                  {selectedPoi.name}
-                </h2>
-
-                <p className="text-sm mb-5">
-                  {selectedPoi.originalName}
-                </p>
-
-                <p className="text-xl max-w-3xl
-                  mx-auto mb-6">
-                  {selectedPoi.description}
-                </p>
-
-                <div className="flex flex-wrap
-                  justify-center gap-4">
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      tts.toggleSpeak(
-                        `${selectedPoi.name}. ` +
-                        selectedPoi.description
-                      )
-                    }
-                    className="inline-flex items-center gap-2
-                    bg-green-700 hover:bg-green-600
-                    text-white rounded-full px-6 py-3"
-                  >
-                    <IoVolumeHigh className="text-xl" />
-                    Listen to the Story
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleGetDirections}
-                    className="inline-flex items-center gap-2
-                    bg-blue-700 hover:bg-blue-600
-                    text-white rounded-full px-6 py-3"
-                  >
-                    <IoNavigate className="text-xl" />
-                    Get Directions
-                  </button>
-
-                </div>
-
-                <p className="text-sm mt-4">
-                  Ask an adult to help you with directions.
-                </p>
-
-              </div>
-
-            </div>
-          )}
+            <IoVolumeHigh className="text-xl" />
+            Listen to the Story
+          </button>
 
         </div>
 
-      </section>
+      </div>
+    )}
 
+  </div>
+
+</section>
       {/* Adventure Destinations */}
       <section className="px-6 pb-14">
 
@@ -551,17 +448,16 @@ const KidsSitemap = ({ dark }) => {
                 motion-safe:hover:-translate-y-1`}
             >
 
-              <div className="text-6xl mb-5">
-                {poi.emoji}
-              </div>
+              <img
+                src={poi.image}
+                alt={poi.name}
+                className="w-24 h-24 md:w-32 md:h-32 object-contain mx-auto mb-5"
+              />
 
               <h3 className="text-2xl font-bold mb-2">
                 {poi.name}
               </h3>
 
-              <p className="text-sm mb-4">
-                {poi.originalName}
-              </p>
 
               <p className="text-lg mb-6">
                 {poi.description}
@@ -610,7 +506,7 @@ const KidsSitemap = ({ dark }) => {
           </h2>
 
           <p className="text-xl">
-            Can you find all five adventure spots on the map?
+            Can you find all six adventure spots on the map?
             See which ones you can discover during your next
             woodland visit with an adult!
           </p>
