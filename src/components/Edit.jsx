@@ -46,7 +46,7 @@ if (uploadSuccess) {
     return (
         <main className="min-h-screen flex justify-center items-center">
             <div className="text-center">
-                <h1 className="text-4xl text-gray-900 dark:text-yellow-100">
+                <h1  data-cy="edit-success" className="text-4xl text-gray-900 dark:text-yellow-100">
                     Description Updated!
                 </h1>
 
@@ -69,6 +69,7 @@ if (uploadSuccess) {
             />
 
                 <textarea
+                data-cy="edit-description"
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
                     placeholder="Enter a description..."
@@ -76,6 +77,7 @@ if (uploadSuccess) {
                 />
 
                 <button
+                    data-cy="submit-edit"
                     onClick={handleSubmit}
                     className="bg-blue-500 text-white px-4 py-2 rounded-lg"
                 >
