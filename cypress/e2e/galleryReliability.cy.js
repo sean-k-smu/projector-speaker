@@ -1,5 +1,5 @@
 // Authors: Princewill Ilomechine (A00478406)
-//          
+//          OpenAI ChatGPT
 // Purpose: Tests Gallery and Upload reliability.
 
 describe("Gallery Reliability", () => {
@@ -52,6 +52,12 @@ describe("Gallery Reliability", () => {
 
     cy.get('[data-cy="upload-success"]')
       .should("be.visible");
+
+    cy.contains(
+      "p",
+      /^Your image has been submitted for administrative review\.$/
+    ).should("be.visible");
+
   });
 
   // PI-E2E-2: Selected image preview
@@ -74,6 +80,7 @@ describe("Gallery Reliability", () => {
 
     cy.get('[data-cy="submit-upload"]')
       .should("be.enabled");
+
   });
 
   // PI-E2E-3: Failed submission and retry
@@ -119,7 +126,9 @@ describe("Gallery Reliability", () => {
       .should("eq", 200);
 
     cy.get('[data-cy="upload-success"]')
-      .should("be.visible");
+      .should("be.visible")
+      .and("have.text", "Upload Successful!");
+
   });
 
   // PI-E2E-4: Redirection without selected image
@@ -137,6 +146,7 @@ describe("Gallery Reliability", () => {
 
     cy.get('[data-cy="submit-upload"]')
       .should("not.exist");
+
   });
 
 });

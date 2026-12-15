@@ -10,98 +10,99 @@ import { serverHost } from "../../constants";
 
 describe("PI-CT-2: Upload Component", () => {
 
-  const mountUpload = () => {
-    const file = new File(
-      ['<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="green"/></svg>'],
-      "forest.svg",
-      { type: "image/svg+xml" }
-    );
+    const mountUpload = () => {
+        const file = new File(
+            ['<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="green"/></svg>'],
+            "forest.svg",
+            { type: "image/svg+xml" }
+        );
 
-    cy.mount(
-      <MemoryRouter
-        initialEntries={[
-          {
-            pathname: "/upload",
-            state: {
-              file: [file],
-              position: 0
-            }
-          }
-        ]}
-      >
-        <Upload />
-      </MemoryRouter>
-    );
-  };
+        cy.mount(
+            <MemoryRouter
+                initialEntries={[
+                    {
+                        pathname: "/upload",
+                        state: {
+                            file: [file],
+                            position: 0
+                        }
+                    }
+                ]}
+            >
+                <Upload />
+            </MemoryRouter>
+        );
+    };
 
-  // Successful image submission
-  it("Should successfully submit an image", () => {
+    // Successful image submission
+    it("Should successfully submit an image", () => {
 
-    cy.intercept("POST", `${serverHost}/api/upload`, {
-      statusCode: 200,
-      body: { message: "Upload successful" }
-    }).as("uploadImage");
+        cy.intercept("POST", `${serverHost}/api/upload`, {
+            statusCode: 200,
+            body: { message: "Upload successful" }
+        }).as("uploadImage");
 
-    mountUpload();
+        mountUpload();
 
-    cy.get('[data-cy="upload-description"]')
-      .type("A beautiful woodland photograph");
+        cy.get('[data-cy="upload-description"]')
+            .type("A beautiful woodland photograph");
 
-    cy.get('[data-cy="submit-upload"]').click();
+        cy.get('[data-cy="submit-upload"]').click();
 
-    cy.wait("@uploadImage")
-      .its("response.statusCode")
-      .should("eq", 200);
+        cy.wait("@uploadImage")
+            .its("response.statusCode")
+            .should("eq", 200);
 
-    cy.get('[data-cy="upload-success"]')
-      .should("be.visible")
-      .and("contain.text", "Upload Successful!");
-  });
+        cy.get('[data-cy="upload-success"]')
+            .should("be.visible")
+            .and("contain.text", "Upload Successful!");
+    });
 
-  // Failed submission and successful retry
-  it("Should allow the user to retry after a failed upload", () => {
+    // Failed submission and successful retry
+    it("Should allow the user to retry after a failed upload", () => {
 
-    cy.intercept("POST", `${serverHost}/api/upload`, {
-      statusCode: 500,
-      body: { message: "Upload failed" }
-    }).as("failedUpload");
+        cy.intercept("POST", `${serverHost}/api/upload`, {
+            statusCode: 500,
+            body: { message: "Upload failed" }
+        }).as("failedUpload");
 
-    mountUpload();
+        mountUpload();
 
-    cy.get('[data-cy="upload-description"]')
-      .type("Woodland photograph");
+        cy.get('[data-cy="upload-description"]')
+            .type("Woodland photograph");
 
-    cy.get('[data-cy="submit-upload"]').click();
+        cy.get('[data-cy="submit-upload"]').click();
 
-    cy.wait("@failedUpload")
-      .its("response.statusCode")
-      .should("eq", 500);
+        cy.wait("@failedUpload")
+            .its("response.statusCode")
+            .should("eq", 500);
 
-    cy.get('[data-cy="upload-success"]')
-      .should("not.exist");
+        cy.get('[data-cy="upload-success"]')
+            .should("not.exist");
 
-    cy.get('[data-cy="upload-description"]')
-      .should("have.value", "Woodland photograph");
+        cy.get('[data-cy="upload-description"]')
+            .should("have.value", "Woodland photograph");
 
-    cy.get('img[alt="Preview"]')
-      .should("be.visible");
+        cy.get('img[alt="Preview"]')
+            .should("be.visible");
 
-    cy.get('[data-cy="submit-upload"]')
-      .should("be.enabled");
+        cy.get('[data-cy="submit-upload"]')
+            .should("be.enabled");
 
-    cy.intercept("POST", `${serverHost}/api/upload`, {
-      statusCode: 200,
-      body: { message: "Upload successful" }
-    }).as("retryUpload");
+        cy.intercept("POST", `${serverHost}/api/upload`, {
+            statusCode: 200,
+            body: { message: "Upload successful" }
+        }).as("retryUpload");
 
-    cy.get('[data-cy="submit-upload"]').click();
+        cy.get('[data-cy="submit-upload"]').click();
 
-    cy.wait("@retryUpload")
-      .its("response.statusCode")
-      .should("eq", 200);
+        cy.wait("@retryUpload")
+            .its("response.statusCode")
+            .should("eq", 200);
 
-    cy.get('[data-cy="upload-success"]')
-      .should("be.visible");
-  });
+        cy.get('[data-cy="upload-success"]')
+            .should("be.visible")
+            .and("have.text", "Upload Successful!");
+    });
 
 });

@@ -5,7 +5,6 @@ import { KidsModeProvider } from "../../context/KidsModeContext";
 import { serverHost } from "../../constants";
 describe("PI-CT-1: Gallery Configuration", () => {
 
-});
 it("Should use the configured backend URL", () => {
 
   expect(serverHost).to.be.a("string").and.not.be.empty;
@@ -104,4 +103,4 @@ it("Should render images using the configured backend URL", () => {
   });
 
 });
-
+});
