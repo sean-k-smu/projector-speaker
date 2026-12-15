@@ -64,7 +64,7 @@ if (uploadSuccess) {
     return (
         <main className="min-h-screen flex justify-center items-center">
             <div className="text-center">
-                <h1 className="text-4xl text-gray-900 dark:text-yellow-100">
+                <h1 data-cy="upload-success" className="text-4xl text-gray-900 dark:text-yellow-100">
                     Upload Successful!
                 </h1>
 
@@ -92,6 +92,7 @@ else{
             />
 
                 <textarea
+                data-cy="upload-description"
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
                     placeholder="Enter a description..."
@@ -99,6 +100,7 @@ else{
                 />
                 <div className="flex gap-4">
                 <button
+                data-cy="skip-upload"
                     onClick={() => {
                         setPrompt("");
                         if (position + 1 === fileArray.length) {
@@ -113,6 +115,7 @@ else{
                 </button>
 
                 <button
+                    data-cy="submit-upload"
                     onClick={handleSubmit}
                     className="bg-blue-500 text-white px-4 py-2 rounded-lg"
                 >

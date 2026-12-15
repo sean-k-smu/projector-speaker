@@ -306,6 +306,7 @@ if (isAuthenticated === false) {
                     >
                         {/* Image */}
                         <img
+                            data-cy="pending-image"
                             src={`${serverHost}/api/pending/${filename}`}
                             alt={filename}
                             className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-110"
@@ -341,6 +342,7 @@ if (isAuthenticated === false) {
                     >
                         {/* Image */}
                         <img
+                            data-cy="accepted-image"
                             src={`${serverHost}/api/accepted/${filename}`}
                             alt={filename}
                             className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-110"
@@ -358,7 +360,7 @@ if (isAuthenticated === false) {
 
             {/*Modal*/}
             {selectedItem && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+                <div data-cy="admin-modal" className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
                     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 relative max-w-lg w-full">
 
                         {/* Close button */}
@@ -377,7 +379,7 @@ if (isAuthenticated === false) {
                             className="w-auto h-auto object-fill rounded-lg mb-4"
                         />
 
-                        <p className="text-center text-gray-700 dark:text-yellow-100 font-calibri">
+                        <p  data-cy="admin-description" className="text-center text-gray-700 dark:text-yellow-100 font-calibri">
                             {description && description.length > 0 ? description : "No Description Available."}
                         </p>
 
@@ -386,12 +388,14 @@ if (isAuthenticated === false) {
                             {pendingArray.includes(selectedItem) && (
                                 <>
                                     <button
+                                    data-cy="accept-btn"
                                         className="bg-blue-500 text-white px-4 py-2 rounded-lg font-calibri"
                                         onClick={() => handleAccept(selectedItem)}
                                     >
                                         Accept
                                     </button>
                                     <button
+                                    data-cy="deny-btn"
                                         className="bg-yellow-500 text-white px-4 py-2 rounded-lg font-calibri"
                                         onClick={() => handleDeny(selectedItem)}
                                     >
@@ -402,6 +406,7 @@ if (isAuthenticated === false) {
 
                             {approvedArray.includes(selectedItem) && (
                                 <button
+                                data-cy="remove-btn"
                                     className="bg-yellow-600 text-white px-4 py-2 rounded-lg font-calibri"
                                     onClick={() => {
                                         if (window.confirm("Are you sure you want to remove this image?")) {
@@ -415,6 +420,7 @@ if (isAuthenticated === false) {
 
                              {approvedArray.includes(selectedItem) && (
                                 <button
+                                data-cy="edit-btn"
                                     className="bg-blue-500 text-white px-4 py-2 rounded-lg font-calibri"
                                     onClick={() => {
                                         navigate('/edit', {state: {filename: selectedItem,description}});
